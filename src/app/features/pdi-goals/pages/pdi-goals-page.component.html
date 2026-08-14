@@ -1,0 +1,32 @@
+<div class="page-shell">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Desenvolvimento em via dupla</p>
+      <h1 class="page-title">Metas ativas com alinhamento entre colaborador e gestor</h1>
+      <p class="page-subtitle">Cada meta conecta autoavaliacao, percepcao da lideranca e evidencias concretas do ciclo.</p>
+    </div>
+
+    <div class="summary-stats">
+      <article class="surface-card summary-stat">
+        <span>Progresso medio</span>
+        <strong>{{ overallProgress() }}%</strong>
+      </article>
+      <article class="surface-card summary-stat">
+        <span>Metas no plano</span>
+        <strong>{{ workspace.activeGoals().length }}</strong>
+      </article>
+      <article class="surface-card summary-stat">
+        <span>Evidencias registradas</span>
+        <strong>{{ workspace.history().length }}</strong>
+      </article>
+    </div>
+  </header>
+
+  <section class="stack-list">
+    @for (goal of workspace.activeGoals(); track goal.id) {
+      <app-goal-alignment-card [goal]="goal" [linkedActions]="linkedActions(goal.id)" />
+    }
+  </section>
+
+  <app-continuous-history-list [items]="workspace.history()" />
+</div>

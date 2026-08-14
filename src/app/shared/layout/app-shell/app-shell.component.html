@@ -1,0 +1,64 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand-block">
+      <div class="brand-icon">CT</div>
+      <div>
+        <p class="eyebrow">Workspace</p>
+        <h1 class="brand-title">Career Tracker</h1>
+        <p class="brand-subtitle">Desenvolvimento e Gestao de Pessoas</p>
+      </div>
+    </div>
+
+    <app-role-switcher />
+
+    <nav class="nav surface-card">
+      <p class="eyebrow nav-eyebrow">Navegacao</p>
+
+      @for (item of workspace.navItems(); track item.id) {
+        <a class="nav-link" [routerLink]="item.route" routerLinkActive="active">
+          <span class="nav-icon" [attr.data-icon]="item.icon"></span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="profile surface-card">
+      <app-avatar [initials]="workspace.activeUser().avatarInitials" />
+      <div>
+        <strong>{{ workspace.activeUser().name }}</strong>
+        <p>{{ workspace.activeUser().title }}</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content-area">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">{{ displayRouteData().subtitle }}</p>
+        <h2 class="topbar-title">{{ displayRouteData().title }}</h2>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="topbar-search surface-card">
+          <span class="topbar-search-icon"></span>
+          <input type="text" value="" placeholder="Buscar..." />
+        </label>
+
+        <button type="button" class="topbar-icon-button surface-card" aria-label="Notificacoes">
+          <span class="topbar-bell"></span>
+        </button>
+
+        <div class="topbar-meta surface-card">
+          <span class="eyebrow meta-label">Perfil ativo</span>
+          <strong>{{ workspace.role() === 'employee' ? 'Liderado' : 'Gestor' }}</strong>
+        </div>
+
+        <button type="button" class="pill topbar-cta">{{ topbarActionLabel() }}</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

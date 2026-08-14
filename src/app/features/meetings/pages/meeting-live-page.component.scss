@@ -1,0 +1,12 @@
+.meeting-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.2fr 0.9fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+@media (max-width: 1320px) {
+  .meeting-grid {
+    grid-template-columns: 1fr;
+  }
+}

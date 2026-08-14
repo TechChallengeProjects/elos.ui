@@ -1,0 +1,32 @@
+<div class="page-shell">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Painel principal</p>
+      <h1 class="page-title">Acompanhamento de desenvolvimento com contexto real</h1>
+      <p class="page-subtitle">Visual comercial de uma jornada que conecta 1:1, metas e feedback em um unico fluxo.</p>
+    </div>
+
+    <div class="summary-stats">
+      @for (metric of workspace.dashboardMetrics(); track metric.label) {
+        <article class="surface-card summary-stat">
+          <span>{{ metric.label }}</span>
+          <strong>{{ metric.value }}</strong>
+        </article>
+      }
+    </div>
+  </header>
+
+  <app-dashboard-meeting-card [meeting]="workspace.meeting()" />
+
+  <section class="grid-2">
+    <app-action-items-panel
+      [items]="workspace.actionItems()"
+      [completedLabel]="completedLabel()"
+      (toggle)="workspace.toggleActionItem($event)"
+    />
+
+    <app-goal-widget [goals]="workspace.activeGoals()" />
+  </section>
+
+  <app-feedback-feed [entries]="workspace.feedbackEntries()" />
+</div>

@@ -1,0 +1,26 @@
+<div class="page-shell">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Conducao de 1:1</p>
+      <h1 class="page-title">{{ workspace.meeting().title }}</h1>
+      <p class="page-subtitle">{{ workspace.meeting().dateLabel }} · {{ workspace.meeting().timeLabel }}</p>
+    </div>
+
+    <div class="summary-stats">
+      <article class="surface-card summary-stat">
+        <span>Pauta coberta</span>
+        <strong>50%</strong>
+      </article>
+      <article class="surface-card summary-stat">
+        <span>Acoes ligadas a metas</span>
+        <strong>{{ workspace.actionItems().length }}</strong>
+      </article>
+    </div>
+  </header>
+
+  <section class="meeting-grid">
+    <app-meeting-focus-widget [goals]="workspace.activeGoals()" [actions]="workspace.actionItems()" />
+    <app-meeting-notes-board [meeting]="workspace.meeting()" />
+    <app-quick-action-form [items]="workspace.actionItems().slice(0, 3)" />
+  </section>
+</div>

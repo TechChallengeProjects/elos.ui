@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TeamMember } from '../../../core/models/team-member.model';
 import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 import { ProgressBarComponent } from '../../../shared/ui/progress-bar/progress-bar.component';
@@ -37,9 +37,9 @@ import { ProgressBarComponent } from '../../../shared/ui/progress-bar/progress-b
       </div>
 
       <div class="member-actions">
-        <button class="pill">Agendar 1:1</button>
-        <button class="ghost-pill">Registrar feedback</button>
-        <button class="outline-pill">Ver historico</button>
+        <button type="button" class="pill" (click)="scheduleOneOnOne.emit(member().id)">Agendar 1:1</button>
+        <button type="button" class="ghost-pill" (click)="registerFeedback.emit(member().id)">Registrar feedback</button>
+        <button type="button" class="outline-pill" (click)="viewHistory.emit(member().id)">Ver historico</button>
       </div>
     </article>
   `,
@@ -84,4 +84,7 @@ import { ProgressBarComponent } from '../../../shared/ui/progress-bar/progress-b
 })
 export class TeamMemberCardComponent {
   readonly member = input.required<TeamMember>();
+  readonly scheduleOneOnOne = output<string>();
+  readonly registerFeedback = output<string>();
+  readonly viewHistory = output<string>();
 }

@@ -47,5 +47,5 @@
     <app-goal-widget [goals]="workspace.activeGoals()" />
   </section>
 
-  <app-feedback-feed [entries]="workspace.feedbackEntries()" />
+  <app-feedback-feed [entries]="workspace.feedbackEntries()" (requestFeedback)="goToFeedbackComposer()" />
 </div>

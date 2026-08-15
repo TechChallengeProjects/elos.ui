@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { ActionItemsPanelComponent } from '../components/action-items-panel.component';
 import { DashboardMeetingCardComponent } from '../components/dashboard-meeting-card.component';
@@ -15,6 +16,7 @@ import { GoalWidgetComponent } from '../components/goal-widget.component';
 })
 export class DashboardPageComponent {
   readonly workspace = inject(WorkspaceService);
+  private readonly router = inject(Router);
   readonly completedLabel = computed(() => `${this.workspace.completionRate()}% concluidos`);
 
   readonly dashboardMetrics = computed(() => [
@@ -40,4 +42,8 @@ export class DashboardPageComponent {
       tone: 'amber'
     }
   ];
+
+  goToFeedbackComposer(): void {
+    void this.router.navigate(['/feedback'], { queryParams: { compose: '1' } });
+  }
 }

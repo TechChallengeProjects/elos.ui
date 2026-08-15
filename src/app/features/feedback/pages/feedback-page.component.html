@@ -1,4 +1,69 @@
 <div class="page-shell">
+  @if (isComposerOpen()) {
+    <section class="surface-panel composer-card">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Novo registro</p>
+          <h3 class="panel-title">{{ header().cta }}</h3>
+        </div>
+        <button type="button" class="outline-pill" (click)="closeComposer()">Fechar</button>
+      </div>
+
+      <div class="composer-grid">
+        <article class="surface-card composer-field">
+          <span>Destinatario</span>
+          <select [value]="draftRecipient()" (change)="updateRecipient($any($event.target).value)">
+            @for (recipient of recipientOptions(); track recipient) {
+              <option [value]="recipient">{{ recipient }}</option>
+            }
+          </select>
+        </article>
+        <article class="surface-card composer-field">
+          <span>Tipo de feedback</span>
+          <div class="type-row">
+            <button
+              type="button"
+              class="type-pill"
+              [class.active]="draftCategory() === 'elogio'"
+              (click)="selectDraftCategory('elogio')"
+            >
+              Elogio
+            </button>
+            <button
+              type="button"
+              class="type-pill"
+              [class.active]="draftCategory() === 'melhoria'"
+              (click)="selectDraftCategory('melhoria')"
+            >
+              Melhoria
+            </button>
+            <button
+              type="button"
+              class="type-pill"
+              [class.active]="draftCategory() === 'registro-1-1'"
+              (click)="selectDraftCategory('registro-1-1')"
+            >
+              Nota 1:1
+            </button>
+          </div>
+        </article>
+        <article class="surface-card composer-field full">
+          <span>Mensagem</span>
+          <textarea
+            [value]="draftMessage()"
+            (input)="updateMessage($any($event.target).value)"
+            placeholder="Descreva o contexto, comportamento observado e impacto percebido."
+          ></textarea>
+        </article>
+      </div>
+
+      <div class="composer-footer">
+        <span class="helper-text">O feedback sera adicionado imediatamente na timeline desta sessao do MVP.</span>
+        <button type="button" class="pill" [disabled]="!canSubmit()" (click)="submitFeedback()">Salvar feedback</button>
+      </div>
+    </section>
+  }
+
   <section class="summary-stats">
     @for (metric of summaryStats(); track metric.label) {
       <article class="surface-card summary-stat">
@@ -10,5 +75,5 @@
 
   <app-feedback-toolbar [activeFilter]="activeFilter()" (selectFilter)="setFilter($event)" />
 
-  <app-feedback-timeline [entries]="filteredEntries()" [ctaLabel]="header().cta" />
+  <app-feedback-timeline [entries]="filteredEntries()" [ctaLabel]="header().cta" (requestCta)="openComposer()" />
 </div>

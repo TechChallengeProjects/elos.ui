@@ -18,7 +18,12 @@
 
   <section class="grid-2">
     @for (member of workspace.teamMembers(); track member.id) {
-      <app-team-member-card [member]="member" />
+      <app-team-member-card
+        [member]="member"
+        (scheduleOneOnOne)="scheduleOneOnOne($event)"
+        (registerFeedback)="registerFeedback($event)"
+        (viewHistory)="viewHistory($event)"
+      />
     }
   </section>
 </div>

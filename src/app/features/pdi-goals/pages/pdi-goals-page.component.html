@@ -1,4 +1,11 @@
 <div class="page-shell">
+  @if (selectedMember()) {
+    <section class="surface-panel member-context">
+      <p class="eyebrow">Consulta de historico</p>
+      <strong>{{ selectedMember() }}</strong>
+    </section>
+  }
+
   <section class="summary-stats">
     <article class="surface-card summary-stat">
       <span>Progresso medio</span>
@@ -20,5 +27,7 @@
     }
   </section>
 
-  <app-continuous-history-list [items]="workspace.history()" />
+  <div id="historico">
+    <app-continuous-history-list [items]="workspace.history()" />
+  </div>
 </div>

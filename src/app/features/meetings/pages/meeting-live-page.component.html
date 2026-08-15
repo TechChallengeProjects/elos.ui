@@ -1,4 +1,11 @@
 <div class="page-shell">
+  @if (meetingModeLabel()) {
+    <section class="surface-panel meeting-context">
+      <p class="eyebrow">Fluxo acionado</p>
+      <strong>{{ meetingModeLabel() }}</strong>
+    </section>
+  }
+
   <section class="summary-stats">
     <article class="surface-card summary-stat">
       <span>Pauta coberta</span>
@@ -13,6 +20,6 @@
   <section class="meeting-grid">
     <app-meeting-focus-widget [goals]="workspace.activeGoals()" [actions]="workspace.actionItems()" />
     <app-meeting-notes-board [meeting]="workspace.meeting()" />
-    <app-quick-action-form [items]="workspace.actionItems().slice(0, 3)" />
+    <app-quick-action-form [items]="workspace.actionItems().slice(0, 3)" (createAction)="createActionItem()" />
   </section>
 </div>

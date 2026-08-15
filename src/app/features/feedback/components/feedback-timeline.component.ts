@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FeedbackCategory, FeedbackEntry } from '../../../core/models/feedback.model';
 
 @Component({
@@ -8,7 +8,7 @@ import { FeedbackCategory, FeedbackEntry } from '../../../core/models/feedback.m
     <section class="timeline-section">
       <div class="timeline-head">
         <span class="eyebrow">{{ entries().length }} registros</span>
-        <button class="pill">{{ ctaLabel() }}</button>
+        <button type="button" class="pill" (click)="requestCta.emit()">{{ ctaLabel() }}</button>
       </div>
 
       <div class="timeline-list">
@@ -155,6 +155,7 @@ import { FeedbackCategory, FeedbackEntry } from '../../../core/models/feedback.m
 export class FeedbackTimelineComponent {
   readonly entries = input.required<FeedbackEntry[]>();
   readonly ctaLabel = input.required<string>();
+  readonly requestCta = output<void>();
 
   categoryLabel(category: FeedbackCategory): string {
     switch (category) {

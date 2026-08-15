@@ -53,7 +53,7 @@
           <strong>{{ workspace.role() === 'employee' ? 'Liderado' : 'Gestor' }}</strong>
         </div>
 
-        <button type="button" class="pill topbar-cta">{{ topbarActionLabel() }}</button>
+        <button type="button" class="pill topbar-cta" (click)="handleTopbarAction()">{{ topbarActionLabel() }}</button>
       </div>
     </header>
 

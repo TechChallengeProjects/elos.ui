@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { GoalEvidence } from '../../../core/models/goal.model';
+
+type HistoryFilter = 'todos' | 'conquistas' | 'evidencias' | 'feedback';
 
 @Component({
   selector: 'app-continuous-history-list',
@@ -14,16 +16,16 @@ import { GoalEvidence } from '../../../core/models/goal.model';
         <div class="history-actions">
           <span class="ghost-pill mono">Ultimos 12 meses</span>
           <div class="filter-row">
-            <button class="filter-pill active" type="button">Todos</button>
-            <button class="filter-pill" type="button">Conquistas</button>
-            <button class="filter-pill" type="button">Evidencias</button>
-            <button class="filter-pill" type="button">Feedback</button>
+            <button class="filter-pill" [class.active]="activeFilter() === 'todos'" type="button" (click)="setFilter('todos')">Todos</button>
+            <button class="filter-pill" [class.active]="activeFilter() === 'conquistas'" type="button" (click)="setFilter('conquistas')">Conquistas</button>
+            <button class="filter-pill" [class.active]="activeFilter() === 'evidencias'" type="button" (click)="setFilter('evidencias')">Evidencias</button>
+            <button class="filter-pill" [class.active]="activeFilter() === 'feedback'" type="button" (click)="setFilter('feedback')">Feedback</button>
           </div>
         </div>
       </div>
 
       <div class="stack-list timeline">
-        @for (item of items(); track item.id) {
+        @for (item of filteredItems(); track item.id) {
           <article class="timeline-row">
             <span class="timeline-dot"></span>
             <div class="surface-card timeline-card">
@@ -128,4 +130,24 @@ import { GoalEvidence } from '../../../core/models/goal.model';
 })
 export class ContinuousHistoryListComponent {
   readonly items = input.required<GoalEvidence[]>();
+  readonly activeFilter = signal<HistoryFilter>('todos');
+  readonly filteredItems = computed(() => {
+    const filter = this.activeFilter();
+    const items = this.items();
+
+    switch (filter) {
+      case 'conquistas':
+        return items.filter((item) => item.type === 'entrega');
+      case 'evidencias':
+        return items.filter((item) => item.type === 'curso');
+      case 'feedback':
+        return items.filter((item) => item.type === 'feedback');
+      default:
+        return items;
+    }
+  });
+
+  setFilter(filter: HistoryFilter): void {
+    this.activeFilter.set(filter);
+  }
 }

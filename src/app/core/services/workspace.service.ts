@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { ACTION_ITEMS, CONTINUOUS_HISTORY, FEEDBACK_ENTRIES, GOALS, LIVE_MEETING, TEAM_MEMBERS, USERS } from '../data/mock-data';
 import { ActionItem } from '../models/action-item.model';
+import { FeedbackEntry } from '../models/feedback.model';
 import { NavItem } from '../models/nav-item.model';
 import { UserRole } from '../models/role.model';
 
@@ -67,5 +68,26 @@ export class WorkspaceService {
     this.actionItems.update((items) =>
       items.map((item) => (item.id === actionId ? { ...item, done: !item.done } : item))
     );
+  }
+
+  addActionItem(action: Omit<ActionItem, 'id' | 'done'>): void {
+    this.actionItems.update((items) => [
+      {
+        id: `a-${items.length + 1}`,
+        done: false,
+        ...action
+      },
+      ...items
+    ]);
+  }
+
+  addFeedbackEntry(entry: Omit<FeedbackEntry, 'id'>): void {
+    this.feedbackEntries.update((entries) => [
+      {
+        id: `f-${entries.length + 1}`,
+        ...entry
+      },
+      ...entries
+    ]);
   }
 }

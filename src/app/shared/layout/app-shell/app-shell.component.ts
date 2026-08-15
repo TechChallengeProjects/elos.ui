@@ -72,4 +72,20 @@ export class AppShellComponent {
 
     return '+ Nova 1:1';
   });
+
+  handleTopbarAction(): void {
+    const routeData = this.currentRouteData() as { pageKey?: string };
+
+    if (routeData.pageKey === 'feedback') {
+      void this.router.navigate(['/feedback'], { queryParams: { compose: '1' } });
+      return;
+    }
+
+    if (routeData.pageKey === 'team') {
+      void this.router.navigate(['/meetings/live'], { queryParams: { mode: 'agendar' } });
+      return;
+    }
+
+    void this.router.navigate(['/meetings/live'], { queryParams: { mode: 'novo' } });
+  }
 }

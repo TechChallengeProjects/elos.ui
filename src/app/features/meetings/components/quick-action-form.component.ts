@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ActionItem } from '../../../core/models/action-item.model';
 
 @Component({
@@ -26,7 +26,7 @@ import { ActionItem } from '../../../core/models/action-item.model';
           <span>Prazo</span>
           <input type="text" value="25 Ago 2026" readonly />
         </label>
-        <button class="pill">Criar action item</button>
+        <button type="button" class="pill" (click)="createAction.emit()">Criar action item</button>
       </div>
 
       <div class="captured-list">
@@ -84,4 +84,5 @@ import { ActionItem } from '../../../core/models/action-item.model';
 })
 export class QuickActionFormComponent {
   readonly items = input.required<ActionItem[]>();
+  readonly createAction = output<void>();
 }

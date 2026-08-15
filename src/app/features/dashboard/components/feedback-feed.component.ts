@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FeedbackCategory, FeedbackEntry } from '../../../core/models/feedback.model';
 
 @Component({
@@ -11,7 +11,7 @@ import { FeedbackCategory, FeedbackEntry } from '../../../core/models/feedback.m
           <p class="eyebrow">Feed continuo</p>
           <h3 class="panel-title">Feedbacks Recentes</h3>
         </div>
-        <button class="ghost-pill">+ Dar feedback</button>
+        <button type="button" class="ghost-pill" (click)="requestFeedback.emit()">+ Dar feedback</button>
       </div>
 
       <div class="stack-list feed">
@@ -69,6 +69,7 @@ import { FeedbackCategory, FeedbackEntry } from '../../../core/models/feedback.m
 })
 export class FeedbackFeedComponent {
   readonly entries = input.required<FeedbackEntry[]>();
+  readonly requestFeedback = output<void>();
 
   label(category: FeedbackCategory): string {
     switch (category) {

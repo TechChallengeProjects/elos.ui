@@ -1,20 +1,12 @@
 <div class="page-shell">
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">{{ header().eyebrow }}</p>
-      <h1 class="page-title">{{ header().title }}</h1>
-      <p class="page-subtitle">{{ header().subtitle }}</p>
-    </div>
-
-    <div class="summary-stats">
-      @for (metric of summaryStats(); track metric.label) {
-        <article class="surface-card summary-stat">
-          <span>{{ metric.label }}</span>
-          <strong>{{ metric.value }}</strong>
-        </article>
-      }
-    </div>
-  </header>
+  <section class="summary-stats">
+    @for (metric of summaryStats(); track metric.label) {
+      <article class="surface-card summary-stat">
+        <span>{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+      </article>
+    }
+  </section>
 
   <app-feedback-toolbar [activeFilter]="activeFilter()" (selectFilter)="setFilter($event)" />
 

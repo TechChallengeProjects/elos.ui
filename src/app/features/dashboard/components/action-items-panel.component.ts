@@ -16,11 +16,11 @@ import { ActionItem } from '../../../core/models/action-item.model';
 
       <div class="stack-list items">
         @for (item of items(); track item.id) {
-          <button type="button" class="surface-card item-row" (click)="toggle.emit(item.id)">
+          <button type="button" class="surface-card item-row" [class.done]="item.done" (click)="toggle.emit(item.id)">
             <span class="checkbox" [class.done]="item.done"></span>
             <div>
-              <strong>{{ item.title }}</strong>
-              <p class="muted mono">{{ item.ownerLabel }} - Prazo {{ item.dueDate }}</p>
+              <strong class="item-title">{{ item.title }}</strong>
+              <p class="muted mono" [class.done-meta]="item.done">{{ item.ownerLabel }} - Prazo {{ item.dueDate }}</p>
             </div>
           </button>
         }
@@ -47,6 +47,11 @@ import { ActionItem } from '../../../core/models/action-item.model';
         cursor: pointer;
       }
 
+      .item-row.done {
+        background: rgba(240, 253, 244, 0.95);
+        border-color: rgba(34, 197, 94, 0.25);
+      }
+
       .checkbox {
         width: 18px;
         height: 18px;
@@ -63,7 +68,15 @@ import { ActionItem } from '../../../core/models/action-item.model';
         position: absolute;
         inset: 3px;
         border-radius: 4px;
-        background: linear-gradient(135deg, var(--accent-warm), var(--accent));
+        background: linear-gradient(135deg, #22c55e, #15803d);
+      }
+
+      .item-title {
+        font-weight: 600;
+      }
+
+      .done-meta {
+        color: #15803d;
       }
     `
   ],

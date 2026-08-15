@@ -1,0 +1,158 @@
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.summary-widget {
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.summary-widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.summary-accent {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(99, 102, 241, 0.14));
+  color: #d97706;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.weekly-list {
+  display: grid;
+  gap: 12px;
+}
+
+.weekly-item {
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.weekly-item-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.weekly-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.weekly-dot.teal {
+  background: #14b8a6;
+}
+
+.weekly-dot.indigo {
+  background: #6366f1;
+}
+
+.weekly-dot.amber {
+  background: #f59e0b;
+}
+
+.metric-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-visual {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32);
+}
+
+.metric-symbol {
+  width: 24px;
+  height: 24px;
+  position: relative;
+  display: block;
+}
+
+.metric-symbol::before,
+.metric-symbol::after {
+  content: '';
+  position: absolute;
+}
+
+.metric-symbol[data-tone='goals']::before {
+  inset: 1px;
+  border: 2.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+}
+
+.metric-symbol[data-tone='goals']::after {
+  width: 8px;
+  height: 8px;
+  left: 8px;
+  top: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+}
+
+.metric-symbol[data-tone='actions']::before {
+  width: 16px;
+  height: 8px;
+  left: 3px;
+  top: 9px;
+  border-left: 3px solid rgba(255, 255, 255, 0.96);
+  border-bottom: 3px solid rgba(255, 255, 255, 0.96);
+  transform: rotate(-45deg);
+}
+
+.metric-symbol[data-tone='feedback']::before {
+  inset: 2px 1px 5px;
+  border: 2.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 9px;
+}
+
+.metric-symbol[data-tone='feedback']::after {
+  width: 8px;
+  height: 8px;
+  left: 6px;
+  bottom: 1px;
+  background: rgba(255, 255, 255, 0.96);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.metric-card::after {
+  content: '';
+  position: absolute;
+  inset: auto -18px -18px auto;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+@media (max-width: 1180px) {
+  .hero-grid,
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}

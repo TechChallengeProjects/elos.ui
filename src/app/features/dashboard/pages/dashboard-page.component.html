@@ -1,22 +1,41 @@
 <div class="page-shell">
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">Painel principal</p>
-      <h1 class="page-title">Acompanhamento de desenvolvimento com contexto real</h1>
-      <p class="page-subtitle">Visual comercial de uma jornada que conecta 1:1, metas e feedback em um unico fluxo.</p>
-    </div>
+  <section class="metrics-grid">
+    @for (metric of dashboardMetrics(); track metric.label) {
+      <article class="surface-card summary-stat metric-card">
+        <span class="summary-stat-icon metric-visual" [attr.data-tone]="metric.tone">
+          <span class="metric-symbol" [attr.data-tone]="metric.tone"></span>
+        </span>
+        <span>{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+      </article>
+    }
+  </section>
 
-    <div class="summary-stats">
-      @for (metric of workspace.dashboardMetrics(); track metric.label) {
-        <article class="surface-card summary-stat">
-          <span>{{ metric.label }}</span>
-          <strong>{{ metric.value }}</strong>
-        </article>
-      }
-    </div>
-  </header>
+  <section class="hero-grid">
+    <app-dashboard-meeting-card [meeting]="workspace.meeting()" />
 
-  <app-dashboard-meeting-card [meeting]="workspace.meeting()" />
+    <article class="surface-panel summary-widget">
+      <div class="summary-widget-header">
+        <div>
+          <p class="eyebrow">Resumo da semana</p>
+          <h3 class="panel-title">Atividades recentes</h3>
+        </div>
+        <span class="summary-accent">✦</span>
+      </div>
+
+      <div class="weekly-list">
+        @for (item of weeklyHighlights; track item.title) {
+          <article class="surface-card weekly-item">
+            <div class="weekly-item-head">
+              <span class="weekly-dot" [class.teal]="item.tone === 'teal'" [class.indigo]="item.tone === 'indigo'" [class.amber]="item.tone === 'amber'"></span>
+              <strong>{{ item.title }}</strong>
+            </div>
+            <p class="muted">{{ item.description }}</p>
+          </article>
+        }
+      </div>
+    </article>
+  </section>
 
   <section class="grid-2">
     <app-action-items-panel

@@ -19,7 +19,7 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
         </div>
 
         <div class="hero-meta">
-          <span class="ghost-pill mono">{{ meeting().dateLabel }}</span>
+          <span class="meeting-date-pill mono">{{ meeting().dateLabel }}</span>
           <span class="ghost-pill mono">{{ meeting().timeLabel }}</span>
           <button class="pill">Entrar</button>
         </div>
@@ -35,7 +35,7 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
           @for (item of meeting().agenda; track item.id) {
             <label class="agenda-item" [class.done]="item.checked">
               <span class="agenda-check" [class.done]="item.checked"></span>
-              <span>{{ item.label }}</span>
+              <span class="agenda-label">{{ item.label }}</span>
             </label>
           }
         </div>
@@ -66,6 +66,18 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
         justify-content: space-between;
       }
 
+      .meeting-date-pill {
+        min-height: 34px;
+        padding: 0 14px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #fcd34d;
+        background: #fef3c7;
+        color: #d97706;
+        font-weight: 700;
+      }
+
       .agenda-block {
         padding-top: 8px;
         border-top: 1px solid var(--border-default);
@@ -90,7 +102,8 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
       }
 
       .agenda-item.done {
-        color: var(--text-secondary);
+        color: #166534;
+        background: rgba(240, 253, 244, 0.9);
       }
 
       .agenda-check {
@@ -103,7 +116,12 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
       }
 
       .agenda-check.done {
-        background: linear-gradient(135deg, var(--accent-warm), var(--accent));
+        background: linear-gradient(135deg, #22c55e, #15803d);
+        border-color: #16a34a;
+      }
+
+      .agenda-label {
+        font-weight: 500;
       }
 
       .add-agenda {

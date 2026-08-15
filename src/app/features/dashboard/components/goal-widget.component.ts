@@ -21,9 +21,9 @@ import { ProgressBarComponent } from '../../../shared/ui/progress-bar/progress-b
             <div class="goal-head">
               <div>
                 <p class="eyebrow">{{ goal.category }}</p>
-                <strong>{{ goal.title }}</strong>
+                <strong class="goal-title">{{ goal.title }}</strong>
               </div>
-              <span class="status-badge status-info">{{ goal.progress }}%</span>
+              <span class="status-badge" [class.status-success]="goal.progress > 70" [class.status-info]="goal.progress <= 70">{{ goal.progress }}%</span>
             </div>
 
             <p class="muted">{{ goal.summary }}</p>
@@ -53,6 +53,10 @@ import { ProgressBarComponent } from '../../../shared/ui/progress-bar/progress-b
         display: flex;
         justify-content: space-between;
         gap: 14px;
+      }
+
+      .goal-title {
+        font-weight: 600;
       }
     `
   ],

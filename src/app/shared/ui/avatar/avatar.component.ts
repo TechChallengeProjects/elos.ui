@@ -13,7 +13,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         display: grid;
         place-items: center;
         border: 1px solid var(--border-soft);
-        background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(225, 29, 72, 0.1));
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(20, 184, 166, 0.1));
         color: var(--accent);
         font-size: 13px;
         font-weight: 700;

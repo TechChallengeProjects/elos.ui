@@ -1,25 +1,17 @@
 <div class="page-shell">
-  <header class="page-heading">
-    <div>
-      <p class="eyebrow">Visao gestor</p>
-      <h1 class="page-title">Painel do Meu Time</h1>
-      <p class="page-subtitle">Leitura executiva do progresso de desenvolvimento, rituais de 1:1 e acompanhamento de PDI.</p>
-    </div>
-
-    <div class="summary-stats">
-      @for (metric of workspace.teamMetrics(); track metric.label) {
-        <article class="surface-card summary-stat">
-          <span>{{ metric.label }}</span>
-          <strong>{{ metric.value }}</strong>
-        </article>
-      }
-    </div>
-  </header>
+  <section class="summary-stats">
+    @for (metric of workspace.teamMetrics(); track metric.label) {
+      <article class="surface-card summary-stat">
+        <span>{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+      </article>
+    }
+  </section>
 
   <section class="page-heading">
     <div>
       <p class="eyebrow">Liderados diretos</p>
-      <h2 class="panel-title">{{ workspace.teamMembers().length }} pessoas acompanhadas</h2>
+      <h2 class="panel-title">{{ workspace.teamMembers().length }} pessoas</h2>
     </div>
     <span class="ghost-pill mono">{{ lastUpdatedLabel }}</span>
   </section>

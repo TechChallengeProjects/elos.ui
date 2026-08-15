@@ -19,14 +19,14 @@ export class FeedbackPageComponent {
     this.workspace.role() === 'employee'
       ? {
           eyebrow: 'Central de feedbacks',
-          title: 'Reconhecimento, evolucao e notas em um unico lugar',
-          subtitle: 'Visao individual de elogios, melhorias e registros de 1:1 para apoiar seu crescimento.',
+          title: 'Central de Feedbacks',
+          subtitle: 'Seus registros mais recentes.',
           cta: 'Registrar feedback'
         }
       : {
           eyebrow: 'Feedbacks do time',
-          title: 'Pulso continuo de reconhecimento e desenvolvimento do time',
-          subtitle: 'Leitura gerencial para acompanhar sinais de evolucao, alinhamentos e proximos passos.',
+          title: 'Feedbacks do Time',
+          subtitle: 'Visao continua do time.',
           cta: 'Registrar feedback do time'
         }
   );

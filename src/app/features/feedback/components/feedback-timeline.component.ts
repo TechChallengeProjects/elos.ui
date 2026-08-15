@@ -124,7 +124,7 @@ import { FeedbackCategory, FeedbackEntry } from '../../../core/models/feedback.m
         border-radius: 14px;
         display: grid;
         place-items: center;
-        background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(225, 29, 72, 0.1));
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(20, 184, 166, 0.1));
         color: var(--accent);
         font-size: 12px;
         font-weight: 800;

@@ -91,7 +91,7 @@ import { GoalEvidence } from '../../../core/models/goal.model';
         height: 18px;
         border-radius: 999px;
         border: 1px solid var(--border-soft);
-        background: linear-gradient(135deg, rgba(225, 29, 72, 0.16), rgba(79, 70, 229, 0.12));
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.14), rgba(79, 70, 229, 0.12));
         margin-top: 22px;
       }
 

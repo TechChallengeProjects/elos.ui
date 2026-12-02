@@ -1,25 +1,38 @@
 <div class="page-shell">
-  @if (meetingModeLabel()) {
-    <section class="surface-panel meeting-context">
-      <p class="eyebrow">Fluxo acionado</p>
-      <strong>{{ meetingModeLabel() }}</strong>
+  <div class="meeting-navigation"><a class="outline-pill" routerLink="/meetings/live" [queryParams]="{tab:completed() ? 'completed' : null}">Voltar às reuniões</a></div>
+  @if(currentMeeting();as current){
+    <section class="surface-panel meeting-detail-heading">
+      <div><p class="eyebrow">Conversa de desenvolvimento</p><h2 class="panel-title">{{workspace.meeting().title}}</h2><p class="muted">{{workspace.meeting().dateLabel}} · {{workspace.meeting().timeLabel}}</p></div>
+      <div class="meeting-detail-actions">
+        <span class="status-badge" [class.status-success]="completed()" [class.status-info]="!completed()">{{completed() ? 'Concluída' : 'A fazer'}}</span>
+        @if(canManage()){
+          @if(completed()){<button type="button" class="outline-pill" [disabled]="workspace.busy()" (click)="setCompleted(false)">Reabrir 1:1</button>}
+          @else{<button type="button" class="pill" [disabled]="workspace.busy()" (click)="setCompleted(true)">{{workspace.saving() ? 'Salvando...' : 'Salvar e concluir 1:1'}}</button>}
+        }
+      </div>
+      @if(completed()){<p class="muted full">Concluída em {{completedLabel()}}. O registro está disponível para consulta.</p>}
+      @else if(canManage()){<p class="muted full">Ao concluir, as notas exibidas serão salvas junto com o registro da conversa.</p>}
+    </section>
+    <section class="summary-stats">
+      <article class="surface-card summary-stat"><span>Pauta coberta</span><strong>{{agendaCoverage()}}%</strong></article>
+      @if(hasDevelopmentContext()){<article class="surface-card summary-stat"><span>Ações do colaborador</span><strong>{{workspace.actionItems().length}}</strong></article>}
+    </section>
+    <section class="surface-panel agenda-panel">
+      <h3 class="panel-title">Pauta da conversa</h3>
+      <div class="agenda-items">
+        @for(item of current.agenda;track item.id){<label><input type="checkbox" [checked]="item.checked" [disabled]="workspace.busy() || completed()" (change)="workspace.setAgendaStatus(item.id,!item.checked)" /><span>{{item.label}}</span></label>}
+        @empty{<p class="muted">Nenhum assunto registrado nesta pauta.</p>}
+      </div>
+      @if(!completed()){
+        <form class="agenda-form" (ngSubmit)="addAgenda()"><label>Novo assunto<input name="agenda" required maxlength="200" [(ngModel)]="agendaLabel" placeholder="O que vocês vão conversar?" /></label><button class="ghost-pill" type="submit" [disabled]="workspace.busy() || !agendaLabel.trim()">Adicionar à pauta</button></form>
+      }
+    </section>
+    <section class="meeting-grid" [class.notes-only]="!hasDevelopmentContext()">
+      @if(hasDevelopmentContext()){<app-meeting-focus-widget [goals]="workspace.goals()" [actions]="workspace.actionItems()" />}
+      <app-meeting-notes-board [meeting]="workspace.meeting()" [busy]="workspace.busy()" [readOnly]="completed()" (save)="workspace.saveNotes($event)" />
+      @if(hasDevelopmentContext() && !completed()){
+        <app-quick-action-form [items]="workspace.actionItems().slice(0,3)" [goals]="workspace.goals()" [ownerLabel]="workspace.selectedEmployee()?.name ?? ''" [busy]="workspace.busy()" (createAction)="createActionItem($event)" />
+      }
     </section>
   }
-
-  <section class="summary-stats">
-    <article class="surface-card summary-stat">
-      <span>Pauta coberta</span>
-      <strong>50%</strong>
-    </article>
-    <article class="surface-card summary-stat">
-      <span>Acoes ligadas a metas</span>
-      <strong>{{ workspace.actionItems().length }}</strong>
-    </article>
-  </section>
-
-  <section class="meeting-grid">
-    <app-meeting-focus-widget [goals]="workspace.activeGoals()" [actions]="workspace.actionItems()" />
-    <app-meeting-notes-board [meeting]="workspace.meeting()" />
-    <app-quick-action-form [items]="workspace.actionItems().slice(0, 3)" (createAction)="createActionItem()" />
-  </section>
 </div>

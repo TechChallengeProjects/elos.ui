@@ -1,22 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { AvatarComponent } from '../../ui/avatar/avatar.component';
-import { RoleSwitcherComponent } from '../role-switcher/role-switcher.component';
+import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AvatarComponent, RoleSwitcherComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, AvatarComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppShellComponent {
   readonly workspace = inject(WorkspaceService);
+  readonly auth = inject(AuthService);
+  readonly menuOpen = signal(false);
   private readonly router = inject(Router);
 
   private readonly currentNavigation = toSignal(
@@ -35,7 +37,7 @@ export class AppShellComponent {
       snapshot = snapshot.firstChild;
     }
 
-    return snapshot.data as { title?: string; subtitle?: string };
+    return snapshot.data as { title?: string; subtitle?: string; pageKey?: string };
   });
 
   readonly displayRouteData = computed(() => {
@@ -45,11 +47,11 @@ export class AppShellComponent {
       return this.workspace.role() === 'employee'
         ? {
             title: 'Central de Feedbacks',
-            subtitle: 'Acompanhamento continuo de reconhecimento e evolucao'
+            subtitle: 'Acompanhamento contínuo de reconhecimento e evolucao'
           }
         : {
             title: 'Feedbacks do Time',
-            subtitle: 'Visao gerencial sobre reconhecimento, melhorias e notas 1:1'
+            subtitle: 'Visão gerencial sobre reconhecimento, melhorias e notas 1:1'
           };
     }
 
@@ -59,33 +61,12 @@ export class AppShellComponent {
     };
   });
 
-  readonly topbarActionLabel = computed(() => {
-    const routeData = this.currentRouteData() as { pageKey?: string };
-
-    if (routeData.pageKey === 'feedback') {
-      return this.workspace.role() === 'employee' ? '+ Registrar feedback' : '+ Registrar feedback do time';
-    }
-
-    if (routeData.pageKey === 'team') {
-      return '+ Agendar 1:1';
-    }
-
-    return '+ Nova 1:1';
-  });
-
-  handleTopbarAction(): void {
-    const routeData = this.currentRouteData() as { pageKey?: string };
-
-    if (routeData.pageKey === 'feedback') {
-      void this.router.navigate(['/feedback'], { queryParams: { compose: '1' } });
-      return;
-    }
-
-    if (routeData.pageKey === 'team') {
-      void this.router.navigate(['/meetings/live'], { queryParams: { mode: 'agendar' } });
-      return;
-    }
-
-    void this.router.navigate(['/meetings/live'], { queryParams: { mode: 'novo' } });
+  constructor() {
+    effect(() => {
+      let route = this.currentNavigation();
+      while (route.firstChild) route = route.firstChild;
+      this.workspace.selectMember(route.queryParamMap.get('memberId'));
+      this.workspace.selectMeeting(route.paramMap.get('meetingId'));
+    });
   }
 }

@@ -1,33 +1,50 @@
 <div class="page-shell">
-  @if (selectedMember()) {
-    <section class="surface-panel member-context">
-      <p class="eyebrow">Consulta de historico</p>
-      <strong>{{ selectedMember() }}</strong>
+  <section class="surface-panel goals-toolbar">
+    <div><h2 class="panel-title">{{workspace.role() === 'manager' ? 'Plano de desenvolvimento do liderado' : 'Meu plano de desenvolvimento'}}</h2><p class="muted">Cadastre metas, defina prazos e acompanhe a evolução.</p></div>
+    @if(workspace.role() === 'manager'){
+      <label>Liderado<select aria-label="Liderado das metas" [ngModel]="workspace.selectedEmployeeId()" (ngModelChange)="selectMember($event)" [disabled]="workspace.busy() || !members().length"><option value="" disabled>Selecione um liderado</option>@for(member of members();track member.id){<option [value]="member.id">{{member.name}}{{member.isActive ? '' : ' (desativado)'}}</option>}</select></label>
+    }@else{<span class="status-badge status-info">{{workspace.activeUser().name}}</span>}
+    <button class="pill" type="button" [disabled]="workspace.busy() || !canCreate()" (click)="newGoal()">+ Cadastrar meta</button>
+  </section>
+  @if(workspace.role() === 'manager' && !members().length){
+    <div class="surface-panel goal-empty"><h3 class="panel-title">Comece cadastrando seu time</h3><p class="muted">Para vincular uma meta, cadastre primeiro um liderado.</p><a class="pill" routerLink="/people">Cadastrar liderado</a></div>
+  }
+  @if(editorOpen()){
+    <section class="surface-panel goal-editor" #goalEditor tabindex="-1">
+      <h2 class="panel-title">{{editingId() ? 'Editar meta' : 'Cadastrar meta'}}</h2>
+      <p class="goal-owner">Responsável: <strong>{{workspace.selectedEmployee()?.name}}</strong></p>
+      <form #goalForm="ngForm" class="crud-form" (ngSubmit)="save()">
+        <label class="full">Título da meta<input name="title" required maxlength="200" [(ngModel)]="draft.title" placeholder="Ex.: concluir a trilha de liderança" /></label>
+        <label>Categoria<input name="category" required maxlength="200" [(ngModel)]="draft.category" /></label>
+        <label>Prazo<input type="date" name="dueDate" required [(ngModel)]="draft.dueDate" /></label>
+        <label>Progresso (%)<input type="number" name="progress" required min="0" max="100" [(ngModel)]="draft.progress" /></label>
+        <label class="full">Descrição e resultado esperado<textarea name="summary" required maxlength="2000" [(ngModel)]="draft.summary" placeholder="Descreva o que será desenvolvido e como acompanhar o resultado."></textarea></label>
+        @if(editingId()){
+          <label>Autoavaliação<select name="employeeEvaluation" [(ngModel)]="draft.employeeEvaluation" [disabled]="workspace.role() !== 'employee'">@for(level of evaluations;track level){<option [value]="level">{{level}}</option>}</select></label>
+          <label>Avaliação do gerente<select name="managerEvaluation" [(ngModel)]="draft.managerEvaluation" [disabled]="workspace.role() !== 'manager'">@for(level of evaluations;track level){<option [value]="level">{{level}}</option>}</select></label>
+        }
+        <div class="goal-actions full"><button class="outline-pill" type="button" [disabled]="workspace.busy()" (click)="cancel()">Cancelar</button><button class="pill" type="submit" [disabled]="goalForm.invalid || workspace.busy() || !draft.title.trim() || !draft.summary.trim()">{{workspace.saving() ? 'Salvando...' : editingId() ? 'Salvar alterações' : 'Salvar meta'}}</button></div>
+      </form>
     </section>
   }
-
-  <section class="summary-stats">
-    <article class="surface-card summary-stat">
-      <span>Progresso medio</span>
-      <strong>{{ overallProgress() }}%</strong>
-    </article>
-    <article class="surface-card summary-stat">
-      <span>Metas no plano</span>
-      <strong>{{ workspace.activeGoals().length }}</strong>
-    </article>
-    <article class="surface-card summary-stat">
-      <span>Evidencias registradas</span>
-      <strong>{{ workspace.history().length }}</strong>
-    </article>
-  </section>
-
-  <section class="stack-list">
-    @for (goal of workspace.activeGoals(); track goal.id) {
-      <app-goal-alignment-card [goal]="goal" [linkedActions]="linkedActions(goal.id)" />
-    }
-  </section>
-
-  <div id="historico">
-    <app-continuous-history-list [items]="workspace.history()" />
-  </div>
+  @if(workspace.selectedEmployeeId()){
+    <section class="summary-stats">
+      <article class="surface-card summary-stat"><span>Progresso médio</span><strong>{{overallProgress()}}%</strong></article>
+      <article class="surface-card summary-stat"><span>Metas no plano</span><strong>{{workspace.goals().length}}</strong></article>
+      <article class="surface-card summary-stat"><span>Registros no histórico</span><strong>{{workspace.history().length}}</strong></article>
+    </section>
+    <section class="stack-list" aria-label="Metas do colaborador">
+      @for(goal of workspace.goals();track goal.id){
+        <div class="goal-entry"><app-goal-alignment-card [goal]="goal" [linkedActions]="linkedActions(goal.id)" />
+          <div class="goal-actions">
+            @if(deletingId() === goal.id){<p>Excluir esta meta? As ações serão mantidas e desvinculadas.</p><button class="outline-pill" type="button" [disabled]="workspace.busy()" (click)="deletingId.set(null)">Cancelar exclusão</button><button class="outline-pill danger-button" type="button" [disabled]="workspace.busy()" (click)="remove(goal.id)">Confirmar exclusão</button>}
+            @else{<button class="ghost-pill" type="button" [disabled]="workspace.busy()" (click)="editGoal(goal.id)">Editar meta</button><button class="outline-pill danger-button" type="button" [disabled]="workspace.busy()" (click)="deletingId.set(goal.id)">Excluir meta</button>}
+          </div>
+        </div>
+      }@empty{
+        @if(!editorOpen()){<div class="surface-panel goal-empty"><h3 class="panel-title">Nenhuma meta cadastrada</h3><p class="muted">{{workspace.selectedEmployee()?.name}} ainda não possui metas neste plano.</p></div>}
+      }
+    </section>
+    <div id="historico"><app-continuous-history-list [items]="workspace.history()" /></div>
+  }
 </div>

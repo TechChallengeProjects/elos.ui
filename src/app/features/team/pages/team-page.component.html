@@ -1,29 +1,32 @@
 <div class="page-shell">
-  <section class="summary-stats">
+  <section class="summary-stats" aria-label="Indicadores do time">
     @for (metric of workspace.teamMetrics(); track metric.label) {
-      <article class="surface-card summary-stat">
-        <span>{{ metric.label }}</span>
-        <strong>{{ metric.value }}</strong>
-      </article>
+      <article class="surface-card summary-stat"><span>{{ metric.label }}</span><strong>{{ metric.value }}</strong></article>
     }
   </section>
-
-  <section class="page-heading">
-    <div>
-      <p class="eyebrow">Liderados diretos</p>
-      <h2 class="panel-title">{{ workspace.teamMembers().length }} pessoas</h2>
+  <section class="surface-panel team-directory">
+    <div class="directory-heading"><div><h2 class="panel-title">Pessoas do meu time</h2><p class="muted">Acompanhe o desenvolvimento e mantenha as conversas em dia.</p></div><span class="directory-count">{{ visibleMembers().length }} {{ visibleMembers().length === 1 ? 'pessoa' : 'pessoas' }}</span></div>
+    <div class="directory-toolbar">
+      <label class="directory-search"><span>Buscar pessoas</span><input type="search" placeholder="Nome, cargo ou área..." [value]="search()" (input)="search.set($any($event.target).value)" /></label>
+      <label class="directory-filter"><span>Situação da 1:1</span><select [value]="status()" (change)="status.set($any($event.target).value)"><option value="todos">Todas as situações</option><option value="verde">Em dia</option><option value="amarelo">Precisa de atenção</option></select></label>
+      @if (search() || status() !== 'todos') { <button class="outline-pill" type="button" (click)="search.set(''); status.set('todos')">Limpar filtros</button> }
     </div>
-    <span class="ghost-pill mono">{{ lastUpdatedLabel }}</span>
-  </section>
-
-  <section class="grid-2">
-    @for (member of workspace.teamMembers(); track member.id) {
-      <app-team-member-card
-        [member]="member"
-        (scheduleOneOnOne)="scheduleOneOnOne($event)"
-        (registerFeedback)="registerFeedback($event)"
-        (viewHistory)="viewHistory($event)"
-      />
-    }
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Lista de pessoas do time">
+      <table class="people-table">
+        <thead><tr><th scope="col">Colaborador</th><th scope="col">Área</th><th scope="col">Última 1:1</th><th scope="col">Situação</th><th scope="col">Evolução do PDI</th><th scope="col">Ações</th></tr></thead>
+        <tbody>
+          @for (member of visibleMembers(); track member.id) {
+            <tr>
+              <td><div class="person-cell"><app-avatar [initials]="member.avatarInitials" /><div><strong>{{ member.name }}</strong><span>{{ member.title }}</span></div></div></td>
+              <td>{{ member.area }}</td><td>{{ member.lastOneOnOneLabel }}</td>
+              <td><span class="status-badge" [class.status-success]="member.oneOnOneStatus === 'verde'" [class.status-warning]="member.oneOnOneStatus === 'amarelo'">{{ member.oneOnOneStatus === 'verde' ? 'Em dia' : 'Atenção' }}</span></td>
+              <td><div class="table-progress"><app-progress-bar [value]="member.pdiProgress" /></div></td>
+              <td><div class="table-actions"><button type="button" class="ghost-pill" [attr.aria-label]="'Agendar 1:1 com ' + member.name" (click)="scheduleOneOnOne(member.id)">1:1</button><button type="button" class="ghost-pill" [attr.aria-label]="'Registrar feedback para ' + member.name" (click)="registerFeedback(member.id)">Feedback</button><button type="button" class="outline-pill" [attr.aria-label]="'Ver histórico de ' + member.name" (click)="viewHistory(member.id)">Histórico</button></div></td>
+            </tr>
+          } @empty { <tr><td colspan="6"><div class="empty-state">Nenhuma pessoa encontrada. Tente outro nome ou ajuste os filtros.</div></td></tr> }
+        </tbody>
+      </table>
+    </div>
+    <div class="directory-footer">{{ visibleMembers().length }} de {{ workspace.teamMembers().length }} pessoas · Liderados diretos</div>
   </section>
 </div>

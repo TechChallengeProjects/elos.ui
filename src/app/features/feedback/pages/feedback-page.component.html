@@ -12,9 +12,9 @@
       <div class="composer-grid">
         <article class="surface-card composer-field">
           <span>Destinatario</span>
-          <select [value]="draftRecipient()" (change)="updateRecipient($any($event.target).value)">
-            @for (recipient of recipientOptions(); track recipient) {
-              <option [value]="recipient">{{ recipient }}</option>
+          <select aria-label="Destinatário" [ngModel]="draftRecipient()" (ngModelChange)="updateRecipient($event)">
+            @for (recipient of recipientOptions(); track recipient.id) {
+              <option [ngValue]="recipient.id">{{ recipient.name }}</option>
             }
           </select>
         </article>
@@ -58,8 +58,8 @@
       </div>
 
       <div class="composer-footer">
-        <span class="helper-text">O feedback sera adicionado imediatamente na timeline desta sessao do MVP.</span>
-        <button type="button" class="pill" [disabled]="!canSubmit()" (click)="submitFeedback()">Salvar feedback</button>
+        <span class="helper-text">O feedback ficará salvo e disponível no histórico.</span>
+        <button type="button" class="pill" [disabled]="!canSubmit() || workspace.busy()" (click)="submitFeedback()">{{ workspace.saving() ? 'Salvando...' : 'Salvar feedback' }}</button>
       </div>
     </section>
   }

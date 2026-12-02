@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Meeting } from '../../../core/models/meeting.model';
 import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 
 @Component({
   selector: 'app-dashboard-meeting-card',
   standalone: true,
-  imports: [AvatarComponent],
+  imports: [AvatarComponent, RouterLink, FormsModule],
   template: `
     <section class="surface-panel hero-card">
       <div class="panel-header">
@@ -21,7 +23,7 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
         <div class="hero-meta">
           <span class="meeting-date-pill mono">{{ meeting().dateLabel }}</span>
           <span class="ghost-pill mono">{{ meeting().timeLabel }}</span>
-          <button class="pill">Entrar</button>
+          <a class="pill" [routerLink]="meeting().id ? ['/meetings/live',meeting().id] : ['/meetings/live']" [queryParams]="meeting().id ? {} : {mode:'agendar'}">{{ meeting().id ? 'Abrir 1:1' : 'Agendar 1:1' }}</a>
         </div>
       </div>
 
@@ -34,13 +36,15 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
         <div class="agenda-list">
           @for (item of meeting().agenda; track item.id) {
             <label class="agenda-item" [class.done]="item.checked">
-              <span class="agenda-check" [class.done]="item.checked"></span>
+              <input type="checkbox" [checked]="item.checked" [disabled]="busy()" (change)="toggleAgenda.emit({id:item.id,checked:!item.checked})" />
               <span class="agenda-label">{{ item.label }}</span>
             </label>
           }
         </div>
 
-        <button class="outline-pill add-agenda">+ Adicionar item da agenda</button>
+        @if (meeting().id) {
+          <form class="agenda-form" (ngSubmit)="submitAgenda()"><input name="agenda" [(ngModel)]="agendaLabel" required maxlength="200" aria-label="Nova pauta" placeholder="Adicionar um assunto à conversa" /><button type="submit" class="outline-pill" [disabled]="busy() || !agendaLabel.trim()">Adicionar pauta</button></form>
+        }
       </div>
     </section>
   `,
@@ -127,6 +131,8 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
       .add-agenda {
         margin-top: 14px;
       }
+      .agenda-form { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+      .agenda-form input { flex:1; min-width:150px; padding:10px; border:1px solid var(--border-soft); border-radius:7px; }
 
       @media (max-width: 900px) {
         .panel-header {
@@ -140,6 +146,13 @@ import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 })
 export class DashboardMeetingCardComponent {
   readonly meeting = input.required<Meeting>();
+  readonly busy = input(false);
+  readonly addAgenda = output<string>();
+  readonly toggleAgenda = output<{id:string;checked:boolean}>();
+  agendaLabel = '';
+  submitAgenda(): void {
+    if (this.agendaLabel.trim() && !this.busy()) this.addAgenda.emit(this.agendaLabel.trim());
+  }
 
   coveredCount(): number {
     return this.meeting().agenda.filter((item) => item.checked).length;

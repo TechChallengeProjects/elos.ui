@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "carrer-tracker-ui": {
+    "elos-ui": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -20,7 +20,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/carrer-tracker-ui",
+            "outputPath": "dist/elos-ui",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -65,13 +65,13 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular-devkit/build-angular:dev-server", "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "production": {
-              "buildTarget": "carrer-tracker-ui:build:production"
+              "buildTarget": "elos-ui:build:production"
             },
             "development": {
-              "buildTarget": "carrer-tracker-ui:build:development"
+              "buildTarget": "elos-ui:build:development"
             }
           },
           "defaultConfiguration": "development"

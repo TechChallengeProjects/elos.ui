@@ -21,27 +21,15 @@ export class DashboardPageComponent {
 
   readonly dashboardMetrics = computed(() => [
     { label: 'Metas ativas', value: `${this.workspace.activeGoals().length}`, tone: 'goals' },
-    { label: 'Action items concluidos', value: `${this.workspace.completionRate()}%`, tone: 'actions' },
+    { label: 'Ações concluídas', value: `${this.workspace.completionRate()}%`, tone: 'actions' },
     { label: 'Feedbacks recentes', value: `${this.workspace.feedbackEntries().length}`, tone: 'feedback' }
   ]);
 
-  readonly weeklyHighlights = [
-    {
-      title: 'Workshop com stakeholders',
-      description: 'A conversa da semana ficou mais orientada a impacto e proxima decisao.',
-      tone: 'teal'
-    },
-    {
-      title: 'Evidencias adicionadas',
-      description: 'Duas novas evidencias foram ligadas ao PDI para a proxima 1:1.',
-      tone: 'indigo'
-    },
-    {
-      title: 'Ritmo de execucao',
-      description: '25% dos itens de acao ja foram concluidos nesta semana.',
-      tone: 'amber'
-    }
-  ];
+  readonly weeklyHighlights = computed(() => [
+    {title:'Ritmo de execução',description:`${this.workspace.completionRate()}% das ações do colaborador foram concluídas.`,tone:'teal'},
+    {title:'Histórico de desenvolvimento',description:`${this.workspace.history().length} registros disponíveis para apoiar a próxima conversa.`,tone:'indigo'},
+    {title:'Feedback contínuo',description:`${this.workspace.feedbackEntries().length} feedbacks no contexto selecionado.`,tone:'amber'}
+  ]);
 
   goToFeedbackComposer(): void {
     void this.router.navigate(['/feedback'], { queryParams: { compose: '1' } });

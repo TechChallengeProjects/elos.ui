@@ -1,59 +1,55 @@
-# CarrerTrackerUi
+# ELOS UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.9.
+Frontend Angular do ELOS, integrado à API .NET e SQLite em `elos.kernel`.
 
-## Development server
+## Executar
 
-To start a local development server, run:
-
-```bash
-ng serve
+```powershell
+npm ci
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abra http://localhost:4200. Inicie antes a API na porta 5257, conforme o README do backend. `proxy.conf.json` encaminha `/api` para ela.
 
-## Code scaffolding
+## Primeiro acesso e perfis
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+O seletor de perfil da demo foi substituído por login real. Entre com **admin** e a senha inicial configurada em `BootstrapAdmin__Password` no backend. A primeira entrada exige uma nova senha. Se o banco já possuía pessoas da demo, configure o acesso dos gerentes pela administração, e o acesso dos liderados pelas contas dos respectivos gerentes.
 
-```bash
-ng generate component component-name
+- Administrador: cadastros de administradores/gerentes, situação das contas, redefinição de acesso e transferência de liderados.
+- Gerente: próprio time e cadastro de seus liderados.
+- Liderado: desenvolvimento pessoal, ações, feedbacks e 1:1s.
+
+Os menus e rotas são definidos pelo usuário autenticado. A API valida as permissões independentemente do frontend. O administrador não acessa conteúdo de conversas ou PDI.
+
+Senhas temporárias têm entre 5 e 128 caracteres e exigem troca. O responsável pode redefinir uma senha pelo formulário de edição. Contas são desativadas, preservando histórico. Há opção de alterar a própria senha e sair na barra lateral.
+
+## Integração
+
+`core/auth` mantém a identidade em memória, restaura a sessão por `/api/auth/me`, protege rotas e inclui CSRF nas gravações. O navegador mantém apenas o cookie HttpOnly; não são guardados tokens ou senhas em localStorage/sessionStorage. Erros 401 encerram a sessão na interface.
+
+`core/api` contém os contratos e o cliente HTTP. `core/services` deriva o estado de apresentação via Signals. Dados são carregados da API, sem fallback para mocks. O servidor filtra o contexto do colaborador e retorna erros de validação, permissão ou conexão.
+
+## Build e testes
+
+```powershell
+npm run build
+npm test -- --watch=false --browsers=ChromeHeadless
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Saída: `dist/elos-ui/browser`. O caminho de produção é `/elos.ui/`; para servir na raiz, use `npm run build -- --base-href /`.
 
-```bash
-ng generate --help
-```
+Em produção, sirva o frontend e `/api` pelo mesmo domínio HTTPS, com reverse proxy para a API e fallback das rotas Angular para `index.html`. O proxy do `ng serve` só existe no desenvolvimento.
 
-## Building
+## Cadastro de pessoas e metas
 
-To build the project run:
+O campo Usuário é sugerido automaticamente a partir do nome (Rodrigo Duarte → RodDuarte). O backend acrescenta sufixos numéricos em caso de colisão. É possível personalizar a sugestão; nomes de login já existentes não mudam quando o nome da pessoa é editado.
 
-```bash
-ng build
-```
+O cadastro de liderados fica em Cadastro de pessoas. Em Metas & PDI, o gerente seleciona o liderado, clica em Cadastrar meta, informa título, categoria, prazo, progresso e descrição, e salva. O responsável aparece no formulário. As metas podem ser editadas ou excluídas; as ações vinculadas são preservadas ao excluir uma meta. O liderado acessa seu próprio plano, e as avaliações respeitam o perfil responsável.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Fluxo de reuniões 1:1
 
-## Running unit tests
+`/meetings/live` apresenta uma tabela com todas as reuniões das quais o usuário participa, com abas **A fazer** e **Concluídas** e contadores. Datas passadas continuam a fazer até a conclusão explícita; reuniões futuras são ordenadas pela data agendada. O filtro opcional `memberId` mantém a consulta por liderado.
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Cada linha abre sua própria sala em `/meetings/live/:meetingId`, com pauta e notas específicas daquela conversa. **Agendar 1:1** abre o formulário e, ao salvar, direciona para a reunião criada. O gerente da conversa pode **Salvar e concluir 1:1** (incluindo as notas exibidas) e **Reabrir 1:1**. Registros concluídos ficam disponíveis para consulta, sem edição de pauta/notas até a reabertura.
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Reinicie o backend para aplicar automaticamente a migração de conclusão das reuniões. Os registros existentes são preservados e inicialmente aparecem em A fazer.

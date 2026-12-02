@@ -39,7 +39,7 @@ jobs:
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/carrer-tracker-ui/browser
+          path: dist/elos-ui/browser
 
   deploy:
     needs: build

@@ -1,64 +1,52 @@
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand-block">
-      <div class="brand-icon">EL</div>
-      <div>
-        <p class="eyebrow">Workspace</p>
-        <h1 class="brand-title">ELOS</h1>
-        <p class="brand-subtitle">Desenvolvimento e Gestao de Pessoas</p>
-      </div>
+<div class="shell" [class.menu-open]="menuOpen()">
+  <aside class="sidebar" id="workspace-navigation" aria-label="Navegação principal">
+    <a class="brand-block" routerLink="/dashboard" (click)="menuOpen.set(false)">
+      <span class="brand-icon" aria-hidden="true">e<span>•</span></span>
+      <span><strong class="brand-title">elos</strong><span class="brand-subtitle">Pessoas em desenvolvimento</span></span>
+    </a>
+    <div class="sidebar-person">
+      <app-avatar [initials]="workspace.activeUser().avatarInitials" />
+      <strong>Olá, {{ workspace.activeUser().name.split(' ')[0] }}</strong>
+      <span>{{ workspace.activeUser().title }}</span>
     </div>
-
-    <app-role-switcher />
-
-    <nav class="nav surface-card">
-      <p class="eyebrow nav-eyebrow">Navegacao</p>
-
+    <div class="account-role">{{ workspace.role() === 'admin' ? 'Administrador' : workspace.role() === 'manager' ? 'Gerente' : 'Liderado' }}</div>
+    <nav class="nav">
+      <p class="nav-label">SEU ESPAÇO</p>
       @for (item of workspace.navItems(); track item.id) {
-        <a class="nav-link" [routerLink]="item.route" routerLinkActive="active">
-          <span class="nav-icon" [attr.data-icon]="item.icon"></span>
+        <a class="nav-link" [routerLink]="item.route" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            @switch (item.icon) {
+              @case ('grid') { <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/> }
+              @case ('meeting') { <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-12 5h6"/> }
+              @case ('goal') { <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/> }
+              @case ('team') { <circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/> }
+              @default { <path d="M21 11a8 8 0 0 1-8 8H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4zM7 8h10M7 12h7"/> }
+            }
+          </svg>
           <span>{{ item.label }}</span>
         </a>
       }
     </nav>
-
-    <div class="profile surface-card">
-      <app-avatar [initials]="workspace.activeUser().avatarInitials" />
-      <div>
-        <strong>{{ workspace.activeUser().name }}</strong>
-        <p>{{ workspace.activeUser().title }}</p>
-      </div>
-    </div>
+    <div class="sidebar-footer"><a routerLink="/change-password">Alterar senha</a><button class="outline-pill" type="button" (click)="auth.logout()">Sair da conta</button><span class="footer-mark">ELOS</span><span>Conexões que fazem crescer.</span></div>
   </aside>
-
+  @if (menuOpen()) { <button class="menu-backdrop" aria-label="Fechar menu" (click)="menuOpen.set(false)"></button> }
   <div class="content-area">
     <header class="topbar">
-      <div>
-        <p class="eyebrow">{{ displayRouteData().subtitle }}</p>
-        <h2 class="topbar-title">{{ displayRouteData().title }}</h2>
-      </div>
-
-      <div class="topbar-actions">
-        <label class="topbar-search surface-card">
-          <span class="topbar-search-icon"></span>
-          <input type="text" value="" placeholder="Buscar..." />
-        </label>
-
-        <button type="button" class="topbar-icon-button surface-card" aria-label="Notificacoes">
-          <span class="topbar-bell"></span>
-        </button>
-
-        <div class="topbar-meta surface-card">
-          <span class="eyebrow meta-label">Perfil ativo</span>
-          <strong>{{ workspace.role() === 'employee' ? 'Liderado' : 'Gestor' }}</strong>
-        </div>
-
-        <button type="button" class="pill topbar-cta" (click)="handleTopbarAction()">{{ topbarActionLabel() }}</button>
-      </div>
+      <button class="menu-toggle" type="button" aria-label="Alternar menu" aria-controls="workspace-navigation" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">☰</button>
+      <div class="portal-label">Portal de pessoas <span>/</span> <strong>{{ displayRouteData().title }}</strong></div>
+      <div class="topbar-profile"><span>{{ workspace.role() === 'admin' ? 'Administrador' : workspace.role() === 'manager' ? 'Gerente' : 'Liderado' }}</span><app-avatar [initials]="workspace.activeUser().avatarInitials" /></div>
     </header>
-
-    <main class="main-content">
-      <router-outlet />
+    <main class="main-content" id="main-content">
+      <section class="workspace-heading">
+        <div><p class="eyebrow">DESENVOLVIMENTO CONTÍNUO</p><h1>{{ displayRouteData().title }}</h1><p class="heading-description">{{ displayRouteData().subtitle }}</p></div>
+      </section>
+      @if(auth.error()){<div class="api-error" role="alert">{{auth.error()}}</div>}
+      @if (workspace.loading()) { <div class="api-status" role="status">Carregando dados...</div> }
+      @if (workspace.loadError()) { <div class="api-error" role="alert">{{ workspace.loadError() }} <button type="button" class="outline-pill" [disabled]="workspace.loading()" (click)="workspace.reload()">Tentar novamente</button></div> }
+      @if (workspace.writeError()) { <div class="api-error" role="alert">{{ workspace.writeError() }}</div> }
+      @if (workspace.notice()) { <div class="api-status" role="status">{{ workspace.notice() }}</div> }
+      @if (workspace.ready()) { <router-outlet /> }
+      <footer class="content-footer">ELOS · Desenvolvimento e gestão de pessoas</footer>
     </main>
   </div>
 </div>

@@ -7,7 +7,7 @@
 - A referencia visual original veio do projeto de baixa fidelidade em `C:\RepositoriosOutros\carrer.tracker`.
 
 ## Pasta principal do projeto
-- Projeto Angular atual: `C:\RepositoriosOutros\carrer.tracker.ui`
+- Projeto Angular atual: `C:\RepositoriosOutros\elos.ui`
 - Projeto-base de baixa fidelidade: `C:\RepositoriosOutros\carrer.tracker`
 
 ## Objetivo atual
@@ -141,3 +141,50 @@ No momento atual:
 - revisar coerencia de nomenclatura em todas as telas
 - decidir se o liderado continuara com permissao ampla de registrar feedback ou se havera alguma restricao futura
 - preparar eventual integracao com backend quando o MVP visual estiver aprovado
+
+
+## Refinamento visual — dezembro de 2026
+- Frontend ativo: elos.ui; backend reservado para etapa posterior: elos.kernel.
+- Layout de portal com sidebar teal, perfil, navegação direta e cabeçalho compacto.
+- Cards mais simples, tipografia legível, raios menores e destaque indigo para ações.
+- Menu móvel com abertura e fechamento, mantendo os fluxos mockados existentes.
+- Nome interno Angular/npm: elos-ui; saída: dist/elos-ui/browser.
+- As menções a carrer.tracker neste histórico representam a origem do protótipo.
+
+## Integração com backend — dezembro de 2026
+- API ativa: projeto irmão elos.kernel, .NET 10, SQLite e EF Core com migrations.
+- WorkspaceService não usa mais os mocks locais; carrega /api/workspace e deriva os modelos de apresentação.
+- Cliente HTTP tipado em core/api; proxy local /api para localhost:5257.
+- Gravações reais: cadastro de pessoas, feedback, ações, agendamento, pauta e notas.
+- Contexto de colaborador usa memberId na navegação e filtra dados no servidor.
+- Seleção Gestor/Liderado permanece simulação de demo, sem autenticação.
+- As descrições anteriores de dados somente em memória ficam como histórico; as instruções atuais estão no README.
+
+## Autenticação e administração — estado atual
+- Login real com usuário/senha substitui a simulação Gestor/Liderado.
+- Perfis internos: admin, manager e employee; menus e rotas acompanham a identidade autenticada.
+- Administrador cadastra outros administradores e gerentes e transfere liderados; gerente cadastra e gerencia apenas seus liderados.
+- Senhas temporárias exigem troca no primeiro acesso; contas podem ser ativadas/desativadas, preservando histórico.
+- Sessão via cookie HttpOnly e gravações protegidas por antiforgery; não há tokens/senhas em armazenamento local do navegador.
+- Bootstrap do admin usa senha definida no ambiente do backend, sem senha fixa no código.
+- As descrições antigas de seletor de perfil e API sem autenticação são históricas. Consulte os READMEs para execução atual.
+
+
+## Cadastro de nicknames e metas — estado atual
+- Novas contas recebem sugestão de nickname pelo nome; backend garante unicidade com sufixos numéricos, incluindo contas desativadas.
+- Login existente é preservado ao alterar o nome da pessoa.
+- Metas & PDI agora permite selecionar liderado, cadastrar, editar e excluir metas com persistência no SQLite.
+- Botão principal da página e cabeçalho abrem o cadastro da meta; estados vazios orientam o primeiro cadastro.
+- Meu Time possui atalho para Cadastro de pessoas.
+
+## Reuniões 1:1 — lista e sala por ID
+- `/meetings/live` lista todas as reuniões autorizadas, com abas A fazer e Concluídas, contadores e agendamento.
+- `/meetings/live/:meetingId` abre a conversa específica; não há substituição silenciosa pela última reunião.
+- Conclusão explícita pelo gerente original salva as notas e a data no SQLite; registros concluídos são de consulta, com reabertura pelo mesmo gerente.
+- Datas passadas não concluem reuniões automaticamente. Histórico anterior à transferência continua acessível somente aos participantes originais, sem acesso ao PDI do antigo liderado pelo gerente anterior.
+- Dashboard abre a sala pelo ID; a API retorna todas as reuniões dos participantes, independentemente do liderado padrão selecionado.
+
+## Ações por página — simplificação
+- O cabeçalho compartilhado mostra apenas o título e a descrição; os botões de criação ficam no conteúdo da página correspondente.
+- Reuniões, metas e feedbacks possuem uma única ação principal de criação, sem duplicação no cabeçalho.
+- Meu Time mantém acompanhamento e ações por colaborador; o cadastro de liderados fica em Cadastro de pessoas.

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
@@ -11,7 +12,7 @@ import { FeedbackToolbarComponent, FeedbackFilter } from '../components/feedback
 @Component({
   selector: 'app-feedback-page',
   standalone: true,
-  imports: [CommonModule, FeedbackToolbarComponent, FeedbackTimelineComponent],
+  imports: [CommonModule, FormsModule, FeedbackToolbarComponent, FeedbackTimelineComponent],
   templateUrl: './feedback-page.component.html',
   styles: [
     `
@@ -117,6 +118,7 @@ export class FeedbackPageComponent {
   readonly draftCategory = signal<FeedbackCategory>('elogio');
   readonly draftRecipient = signal('');
   readonly draftMessage = signal('');
+  private seededContext = '';
   private readonly queryParams = toSignal(this.route.queryParamMap.pipe(map((params) => params)), {
     initialValue: this.route.snapshot.queryParamMap
   });
@@ -161,19 +163,21 @@ export class FeedbackPageComponent {
 
   readonly isComposerOpen = computed(() => this.queryParams().get('compose') === '1');
   readonly selectedMember = computed(() =>
-    this.queryParams().get('member') ??
-    (this.workspace.role() === 'manager' ? this.workspace.teamMembers()[0]?.name ?? this.workspace.activeUser().name : this.workspace.meeting().counterpart)
+    this.queryParams().get('memberId') ??
+    (this.workspace.role() === 'manager' ? this.workspace.selectedEmployeeId() : this.workspace.users().manager.id)
   );
   readonly recipientOptions = computed(() =>
-    this.workspace.role() === 'manager'
-      ? this.workspace.teamMembers().map((member) => member.name)
-      : [this.workspace.meeting().counterpart, ...this.workspace.teamMembers().map((member) => member.name)]
+    this.workspace.people().filter(person => person.isActive && person.role !== 'admin' && person.id !== this.workspace.activeUser().id &&
+      (this.workspace.role() === 'manager' ? person.managerId === this.workspace.activeUser().id :
+       person.id === this.workspace.activeUser().managerId || (this.workspace.activeUser().managerId !== null && person.managerId === this.workspace.activeUser().managerId)))
   );
-  readonly canSubmit = computed(() => this.draftRecipient().trim().length > 0 && this.draftMessage().trim().length >= 12);
+  readonly canSubmit = computed(() => this.recipientOptions().some(person => person.id === this.draftRecipient()) && this.draftMessage().trim().length >= 12);
 
   constructor() {
     effect(() => {
-      if (this.isComposerOpen() && !this.draftRecipient()) {
+      const context = `${this.workspace.role()}:${this.queryParams().get('memberId') ?? ''}`;
+      if (this.isComposerOpen() && (this.seededContext !== context || !this.draftRecipient())) {
+        this.seededContext = context;
         this.draftRecipient.set(this.selectedMember());
       }
     });
@@ -195,7 +199,7 @@ export class FeedbackPageComponent {
   closeComposer(): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { compose: null, member: null },
+      queryParams: { compose: null },
       queryParamsHandling: 'merge'
     });
   }
@@ -212,25 +216,18 @@ export class FeedbackPageComponent {
     this.draftMessage.set(value);
   }
 
-  submitFeedback(): void {
-    if (!this.canSubmit()) {
+  async submitFeedback(): Promise<void> {
+    if (!this.canSubmit() || this.workspace.busy()) {
       return;
     }
 
-    const recipient = this.draftRecipient().trim();
-    const activeUser = this.workspace.activeUser();
-    const isManager = this.workspace.role() === 'manager';
-
-    this.workspace.addFeedbackEntry({
-      author: activeUser.name,
-      authorRole: activeUser.title,
-      recipient,
-      recipientRole: isManager ? 'Liderado direto' : this.resolveRecipientRole(recipient),
-      createdAt: this.formatCurrentDate(),
+    const saved = await this.workspace.addFeedbackEntry({
+      authorId: this.workspace.activeUser().id,
+      recipientId: this.draftRecipient(),
       category: this.draftCategory(),
       message: this.draftMessage().trim()
     });
-
+    if (!saved) return;
     this.activeFilter.set('todos');
     this.seedDraft();
     this.closeComposer();
@@ -242,16 +239,4 @@ export class FeedbackPageComponent {
     this.draftMessage.set('');
   }
 
-  private resolveRecipientRole(recipient: string): string {
-    if (recipient === this.workspace.meeting().counterpart) {
-      return this.workspace.meeting().counterpartRole;
-    }
-
-    const teamMember = this.workspace.teamMembers().find((member) => member.name === recipient);
-    return teamMember ? `${teamMember.title} - ${teamMember.area}` : 'Colaborador';
-  }
-
-  private formatCurrentDate(): string {
-    return '15 Ago 2026';
-  }
 }

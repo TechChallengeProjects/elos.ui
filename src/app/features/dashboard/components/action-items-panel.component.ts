@@ -16,7 +16,7 @@ import { ActionItem } from '../../../core/models/action-item.model';
 
       <div class="stack-list items">
         @for (item of items(); track item.id) {
-          <button type="button" class="surface-card item-row" [class.done]="item.done" (click)="toggle.emit(item.id)">
+          <button type="button" class="surface-card item-row" [class.done]="item.done" [disabled]="busy()" [attr.aria-pressed]="item.done" (click)="toggle.emit(item.id)">
             <span class="checkbox" [class.done]="item.done"></span>
             <div>
               <strong class="item-title">{{ item.title }}</strong>
@@ -86,4 +86,5 @@ export class ActionItemsPanelComponent {
   readonly items = input.required<ActionItem[]>();
   readonly completedLabel = input.required<string>();
   readonly toggle = output<string>();
+  readonly busy = input(false);
 }

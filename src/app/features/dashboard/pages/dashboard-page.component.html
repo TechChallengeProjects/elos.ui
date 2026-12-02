@@ -12,19 +12,19 @@
   </section>
 
   <section class="hero-grid">
-    <app-dashboard-meeting-card [meeting]="workspace.meeting()" />
+    <app-dashboard-meeting-card [meeting]="workspace.meeting()" [busy]="workspace.busy()" (addAgenda)="workspace.addAgenda($event)" (toggleAgenda)="workspace.setAgendaStatus($event.id, $event.checked)" />
 
     <article class="surface-panel summary-widget">
       <div class="summary-widget-header">
         <div>
-          <p class="eyebrow">Resumo da semana</p>
+          <p class="eyebrow">Resumo do desenvolvimento</p>
           <h3 class="panel-title">Atividades recentes</h3>
         </div>
         <span class="summary-accent">✦</span>
       </div>
 
       <div class="weekly-list">
-        @for (item of weeklyHighlights; track item.title) {
+        @for (item of weeklyHighlights(); track item.title) {
           <article class="surface-card weekly-item">
             <div class="weekly-item-head">
               <span class="weekly-dot" [class.teal]="item.tone === 'teal'" [class.indigo]="item.tone === 'indigo'" [class.amber]="item.tone === 'amber'"></span>
@@ -41,6 +41,7 @@
     <app-action-items-panel
       [items]="workspace.actionItems()"
       [completedLabel]="completedLabel()"
+      [busy]="workspace.busy()"
       (toggle)="workspace.toggleActionItem($event)"
     />
 

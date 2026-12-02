@@ -156,3 +156,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Compact overview metrics and a quiet activity rail. */
+.metric-card { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; padding: 22px; }
+.metric-card .metric-visual { grid-column: 2; grid-row: 1 / 3; width: 46px; height: 46px; margin: 0; border-radius: 10px; box-shadow: none; }
+.metric-card > span:not(.metric-visual) { grid-column: 1; font-size: 14px; }
+.metric-card > strong { grid-column: 1; margin-top: 4px; }
+.metric-card::after { display: none; }
+.metric-visual[data-tone='goals'] { background: #0f8c80; }
+.metric-visual[data-tone='actions'] { background: #6366f1; }
+.metric-visual[data-tone='feedback'] { background: #4e7d92; }
+.hero-grid { grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 22px; }
+.weekly-item { padding: 14px 0; border: 0; border-bottom: 1px solid var(--border-default); border-radius: 0; }
+.weekly-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.weekly-item strong { font-size: 14px; font-weight: 600; }
+.weekly-item .muted { padding-left: 20px; }
+.summary-accent { background: #edf5f2; color: #24645f; width: 34px; height: 34px; border-radius: 8px; }
+@media (max-width: 1180px) { .hero-grid { grid-template-columns: 1fr; } .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .metrics-grid { grid-template-columns: 1fr; gap: 10px; } .metric-card { padding: 16px 20px; } }

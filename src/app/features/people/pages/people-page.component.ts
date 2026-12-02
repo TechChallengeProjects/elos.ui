@@ -15,7 +15,7 @@ import { WorkspaceService } from '../../../core/services/workspace.service';
         <p class="muted">A senha temporária deverá ser substituída no primeiro acesso.</p>
         <form #form="ngForm" class="crud-form" (ngSubmit)="save()">
           <label>Nome<input name="name" required maxlength="200" [ngModel]="draft.name" (ngModelChange)="nameChanged($event)" /></label>
-          <label>Usuário<input name="username" [required]="!automaticUsername" minlength="3" maxlength="64" pattern="[a-zA-Z0-9._-]+" [ngModel]="draft.username" (ngModelChange)="usernameChanged($event)" autocomplete="off" /></label>
+          <label>Username<input name="username" [required]="!automaticUsername" minlength="3" maxlength="64" pattern="[a-zA-Z0-9._-]+" [ngModel]="draft.username" (ngModelChange)="usernameChanged($event)" autocomplete="off" /></label>
           <label>Cargo<input name="title" required maxlength="200" [(ngModel)]="draft.title" /></label>
           <label>Área<input name="department" required maxlength="200" [(ngModel)]="draft.department" /></label>
           <label>Perfil<select name="role" [(ngModel)]="draft.role" [disabled]="!!editingId()">@if(isAdmin()){<option value="manager">Gerente</option><option value="admin">Administrador</option>}@else{<option value="employee">Liderado</option>}</select></label>
@@ -42,7 +42,7 @@ import { WorkspaceService } from '../../../core/services/workspace.service';
           </div>
         }
         <div id="accounts-panel" [attr.role]="isAdmin() ? 'tabpanel' : null" [attr.aria-labelledby]="isAdmin() ? 'accounts-tab-' + activeAccountTab() : null">
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Contas cadastradas"><table class="people-table"><thead><tr><th scope="col">Nome / usuário</th><th scope="col">Perfil</th><th scope="col">Gerente</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Contas cadastradas"><table class="people-table"><thead><tr><th scope="col">Nome / username</th><th scope="col">Perfil</th><th scope="col">Gerente</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
           @for(person of visibleAccounts();track person.id){<tr><td><strong>{{person.name}}</strong><div class="muted">{{person.username || 'Acesso ainda não configurado'}}</div></td><td>{{roleLabel(person.role)}}</td><td>{{managerName(person.managerId)}}</td><td><span class="status-badge" [class.status-success]="person.isActive" [class.status-warning]="!person.isActive">{{person.isActive ? 'Ativa' : 'Desativada'}}</span></td><td>
             @if(canManage(person) && person.id !== workspace.activeUser().id){<div class="table-actions"><button type="button" class="ghost-pill" [disabled]="workspace.busy()" (click)="edit(person)">Editar / redefinir senha</button><button type="button" class="outline-pill" [disabled]="workspace.busy()" (click)="workspace.setPersonActive(person.id,!person.isActive)">{{person.isActive ? 'Desativar' : 'Ativar'}}</button></div>}
             @else if(person.role === 'employee' && isAdmin()){<span class="muted">Gerenciado pelo gerente</span>}

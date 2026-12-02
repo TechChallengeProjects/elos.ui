@@ -172,7 +172,7 @@ export class WorkspaceService {
   async savePerson(id: string | null, request: PersonRequest): Promise<boolean> {
     let username = '';
     const saved = await this.write(async () => { username = (await this.api.savePerson(id, request)).username ?? ''; }, 'Cadastro salvo.');
-    if (saved) this.notice.set(`Conta salva. Usuário de acesso: ${username}.`);
+    if (saved) this.notice.set(`Conta salva. Username de acesso: ${username}.`);
     return saved;
   }
   saveGoal(id: string | null, request: GoalRequest) { return this.write(() => this.api.saveGoal(id, request), id ? 'Meta atualizada.' : 'Meta cadastrada e vinculada ao liderado.'); }

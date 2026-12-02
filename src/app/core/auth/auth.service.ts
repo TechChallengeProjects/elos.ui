@@ -44,7 +44,7 @@ export class AuthService {
   private message(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 429) return 'Muitas tentativas. Aguarde um minuto antes de tentar novamente.';
-      return error.error?.detail ?? (error.status === 401 ? 'Usuário ou senha inválidos.' : 'Não foi possível acessar a API. Verifique a conexão e tente novamente.');
+      return error.error?.detail ?? (error.status === 401 ? 'Username ou senha inválidos.' : 'Não foi possível acessar a API. Verifique a conexão e tente novamente.');
     }
     return 'Não foi possível concluir a operação.';
   }

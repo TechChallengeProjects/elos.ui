@@ -53,3 +53,11 @@ O cadastro de liderados fica em Cadastro de pessoas. Em Metas & PDI, o gerente s
 Cada linha abre sua própria sala em `/meetings/live/:meetingId`, com pauta e notas específicas daquela conversa. **Agendar 1:1** abre o formulário e, ao salvar, direciona para a reunião criada. O gerente da conversa pode **Salvar e concluir 1:1** (incluindo as notas exibidas) e **Reabrir 1:1**. Registros concluídos ficam disponíveis para consulta, sem edição de pauta/notas até a reabertura.
 
 Reinicie o backend para aplicar automaticamente a migração de conclusão das reuniões. Os registros existentes são preservados e inicialmente aparecem em A fazer.
+
+## Notas por participante
+
+Na sala da 1:1, cada participante tem um quadro identificado pelo nome e perfil. O próprio quadro permite editar e **Salvar minhas notas**; o quadro do outro participante é somente leitura. Cada quadro mostra a data da última gravação. As notas salvas ficam disponíveis para o outro participante ao carregar/atualizar a sala (sem sincronização em tempo real).
+
+**Salvar e concluir 1:1** grava somente o rascunho do gerente antes de concluir. As notas do liderado precisam ter sido salvas por ele. A conclusão bloqueia os dois quadros, e a reabertura restaura a edição somente ao respectivo autor.
+
+Notas compartilhadas anteriores são preservadas em **Registro anterior**, somente para consulta, pois não possuem autoria registrada. Reinicie o backend para aplicar a migração `MeetingParticipantNotes`, sem limpar o banco.

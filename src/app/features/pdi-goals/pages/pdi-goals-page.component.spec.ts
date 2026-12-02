@@ -16,10 +16,10 @@ describe('Goals registration flow',()=>{
     TestBed.configureTestingModule({imports:[PdiGoalsPageComponent],providers:[provideRouter([]),{provide:WorkspaceService,useValue:workspace}]});
     fixture=TestBed.createComponent(PdiGoalsPageComponent);page=fixture.componentInstance;
   });
-  it('shows a first-goal action when the selected employee has no goals',()=>{
+  it('uses the single create action when the selected employee has no goals',()=>{
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Nenhuma meta cadastrada');
-    const action=Array.from(fixture.nativeElement.querySelectorAll('button')).find((button:any)=>button.textContent.includes('Cadastrar primeira meta')) as HTMLButtonElement;
+    const action=Array.from(fixture.nativeElement.querySelectorAll('button')).find((button:any)=>button.textContent.includes('+ Cadastrar meta')) as HTMLButtonElement;
     action.click();fixture.detectChanges();
     expect(page.editorOpen()).toBeTrue();expect(fixture.nativeElement.textContent).toContain('Responsável:');expect(page.draft.employeeId).toBe(employee.id);
   });

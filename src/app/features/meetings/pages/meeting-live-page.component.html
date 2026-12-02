@@ -11,7 +11,7 @@
         }
       </div>
       @if(completed()){<p class="muted full">Concluída em {{completedLabel()}}. O registro está disponível para consulta.</p>}
-      @else if(canManage()){<p class="muted full">Ao concluir, as notas exibidas serão salvas junto com o registro da conversa.</p>}
+      @else if(canManage()){<p class="muted full">Ao concluir, suas notas serão salvas. As notas do liderado precisam ter sido salvas por ele; os dois campos ficarão bloqueados.</p>}
     </section>
     <section class="summary-stats">
       <article class="surface-card summary-stat"><span>Pauta coberta</span><strong>{{agendaCoverage()}}%</strong></article>
@@ -27,9 +27,18 @@
         <form class="agenda-form" (ngSubmit)="addAgenda()"><label>Novo assunto<input name="agenda" required maxlength="200" [(ngModel)]="agendaLabel" placeholder="O que vocês vão conversar?" /></label><button class="ghost-pill" type="submit" [disabled]="workspace.busy() || !agendaLabel.trim()">Adicionar à pauta</button></form>
       }
     </section>
+    <section class="participant-notes" aria-label="Notas dos participantes">
+      <app-meeting-notes-board #ownNotes [meetingId]="current.id" [authorId]="participantId(ownParticipant())" [authorName]="participantName(ownParticipant())" [participantRole]="ownParticipant() === 'manager' ? 'Gerente' : 'Liderado'" [content]="participantNotes(ownParticipant())" [updatedAt]="participantUpdatedAt(ownParticipant())" [busy]="workspace.busy()" [readOnly]="completed()" (save)="workspace.saveNotes($event)" />
+      <app-meeting-notes-board [meetingId]="current.id" [authorId]="participantId(otherParticipant())" [authorName]="participantName(otherParticipant())" [participantRole]="otherParticipant() === 'manager' ? 'Gerente' : 'Liderado'" [content]="participantNotes(otherParticipant())" [updatedAt]="participantUpdatedAt(otherParticipant())" [readOnly]="true" />
+    </section>
+    @if(current.sharedNotes.length){
+      <section class="surface-panel legacy-notes"><h3 class="panel-title">Registro anterior</h3><p class="muted">Notas anteriores à separação por participante, preservadas somente para consulta. A autoria dos trechos não foi registrada.</p>
+        @for(note of current.sharedNotes;track note.id){<h4>{{note.title}}</h4>@for(paragraph of note.paragraphs;track $index){<p class="legacy-paragraph">{{paragraph}}</p>}}
+      </section>
+    }
     <section class="meeting-grid" [class.notes-only]="!hasDevelopmentContext()">
       @if(hasDevelopmentContext()){<app-meeting-focus-widget [goals]="workspace.goals()" [actions]="workspace.actionItems()" />}
-      <app-meeting-notes-board [meeting]="workspace.meeting()" [busy]="workspace.busy()" [readOnly]="completed()" (save)="workspace.saveNotes($event)" />
+
       @if(hasDevelopmentContext() && !completed()){
         <app-quick-action-form [items]="workspace.actionItems().slice(0,3)" [goals]="workspace.goals()" [ownerLabel]="workspace.selectedEmployee()?.name ?? ''" [busy]="workspace.busy()" (createAction)="createActionItem($event)" />
       }

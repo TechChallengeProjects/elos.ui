@@ -188,3 +188,10 @@ No momento atual:
 - O cabeçalho compartilhado mostra apenas o título e a descrição; os botões de criação ficam no conteúdo da página correspondente.
 - Reuniões, metas e feedbacks possuem uma única ação principal de criação, sem duplicação no cabeçalho.
 - Meu Time mantém acompanhamento e ações por colaborador; o cadastro de liderados fica em Cadastro de pessoas.
+
+## Notas da 1:1 por participante — estado atual
+- Dois quadros: próprio participante edita e salva; notas do outro ficam somente leitura, com nome, perfil e última atualização.
+- API identifica o autor pela sessão, sem aceitar seleção do autor pelo cliente. A gravação altera somente o campo correspondente ao participante.
+- Conclusão salva apenas o rascunho do gerente; notas do liderado são preservadas. Ambos ficam bloqueados até a reabertura.
+- `sharedNotes` é histórico anterior, sem autoria, mantido em Registro anterior somente para consulta. Novas notas usam `managerNotes` e `employeeNotes`, com timestamps próprios.
+- Leitura de notas do outro ocorre no carregamento/atualização da sala; não há sincronização em tempo real no MVP.

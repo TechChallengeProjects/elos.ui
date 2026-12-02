@@ -17,7 +17,7 @@ export class MeetingLivePageComponent {
   readonly workspace = inject(WorkspaceService);
   private readonly route = inject(ActivatedRoute);
   private readonly params = toSignal(this.route.paramMap, {initialValue:this.route.snapshot.paramMap});
-  private readonly notesEditor = viewChild(MeetingNotesBoardComponent);
+  private readonly notesEditor = viewChild<MeetingNotesBoardComponent>('ownNotes');
   readonly currentMeeting = computed(() => {
     const meeting = this.workspace.rawMeeting();
     return meeting?.id === this.params().get('meetingId') ? meeting : null;
@@ -37,6 +37,12 @@ export class MeetingLivePageComponent {
     const date = this.currentMeeting()?.completedAtUtc;
     return date ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date(date)) : '';
   });
+  readonly ownParticipant = computed(() => this.workspace.activeUser().id === this.currentMeeting()?.managerId ? 'manager' : 'employee');
+  readonly otherParticipant = computed(() => this.ownParticipant() === 'manager' ? 'employee' : 'manager');
+  participantId(role: 'manager' | 'employee'): string { return (role === 'manager' ? this.currentMeeting()?.managerId : this.currentMeeting()?.employeeId) ?? ''; }
+  participantName(role: 'manager' | 'employee'): string { return this.workspace.people().find(p => p.id === this.participantId(role))?.name ?? (role === 'manager' ? 'Gerente' : 'Liderado'); }
+  participantNotes(role: 'manager' | 'employee'): string { return (role === 'manager' ? this.currentMeeting()?.managerNotes : this.currentMeeting()?.employeeNotes) ?? ''; }
+  participantUpdatedAt(role: 'manager' | 'employee'): string | null { return (role === 'manager' ? this.currentMeeting()?.managerNotesUpdatedAtUtc : this.currentMeeting()?.employeeNotesUpdatedAtUtc) ?? null; }
   agendaLabel = '';
   createActionItem(draft: ActionDraft): void {
     if (this.hasDevelopmentContext() && !this.completed()) void this.workspace.addActionItem({...draft,employeeId:this.currentMeeting()!.employeeId});

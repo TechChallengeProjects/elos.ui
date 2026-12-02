@@ -92,8 +92,8 @@ describe('WorkspaceService HTTP integration', () => {
   it('opens the requested meeting and never falls back to another meeting for a missing id', fakeAsync(() => {
     const data=snapshot();
     data.meetings=[
-      {id:'m-old',employeeId:'u-jordan',managerId:'u-sam',startsAtUtc:'2020-01-01T12:00:00Z',durationMinutes:30,completedAtUtc:null,agenda:[],sharedNotes:[]},
-      {id:'m-next',employeeId:'u-jordan',managerId:'u-sam',startsAtUtc:'2030-01-01T12:00:00Z',durationMinutes:30,completedAtUtc:null,agenda:[],sharedNotes:[]}
+      {id:'m-old',employeeId:'u-jordan',managerId:'u-sam',startsAtUtc:'2020-01-01T12:00:00Z',durationMinutes:30,completedAtUtc:null,managerNotes:"",employeeNotes:"",managerNotesUpdatedAtUtc:null,employeeNotesUpdatedAtUtc:null,agenda:[],sharedNotes:[]},
+      {id:'m-next',employeeId:'u-jordan',managerId:'u-sam',startsAtUtc:'2030-01-01T12:00:00Z',durationMinutes:30,completedAtUtc:null,managerNotes:"",employeeNotes:"",managerNotesUpdatedAtUtc:null,employeeNotesUpdatedAtUtc:null,agenda:[],sharedNotes:[]}
     ];
     http.expectOne(r=>r.url==='/api/workspace').flush(data);tick();
     expect(service.rawMeeting()?.id).toBe('m-next');
@@ -108,7 +108,7 @@ describe('WorkspaceService HTTP integration', () => {
 
   it('sends completion and the current notes together and reloads the saved status', fakeAsync(() => {
     const data=snapshot();
-    data.meetings=[{id:'m-1',employeeId:'u-jordan',managerId:'u-sam',startsAtUtc:'2020-01-01T12:00:00Z',durationMinutes:30,completedAtUtc:null,agenda:[],sharedNotes:[]}];
+    data.meetings=[{id:'m-1',employeeId:'u-jordan',managerId:'u-sam',startsAtUtc:'2020-01-01T12:00:00Z',durationMinutes:30,completedAtUtc:null,managerNotes:"",employeeNotes:"",managerNotesUpdatedAtUtc:null,employeeNotesUpdatedAtUtc:null,agenda:[],sharedNotes:[]}];
     http.expectOne(r=>r.url==='/api/workspace').flush(data);tick();
     void service.setMeetingCompletion('m-1',true,'Combinados da conversa');
     const request=http.expectOne('/api/meetings/m-1/completion');

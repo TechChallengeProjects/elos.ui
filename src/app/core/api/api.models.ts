@@ -10,7 +10,7 @@ export interface GoalDto {
 }
 export interface ActionDto { id: string; employeeId: string; title: string; dueDate: string; done: boolean; linkedGoalId: string | null; }
 export interface FeedbackDto { id: string; authorId: string; recipientId: string; createdAtUtc: string; category: FeedbackCategory; message: string; }
-export interface MeetingDto { id: string; employeeId: string; managerId: string; startsAtUtc: string; durationMinutes: number; agenda: MeetingAgendaItem[]; sharedNotes: SharedNoteBlock[]; completedAtUtc: string | null; }
+export interface MeetingDto { id: string; employeeId: string; managerId: string; startsAtUtc: string; durationMinutes: number; agenda: MeetingAgendaItem[]; sharedNotes: SharedNoteBlock[]; completedAtUtc: string | null; managerNotes: string; managerNotesUpdatedAtUtc: string | null; employeeNotes: string; employeeNotesUpdatedAtUtc: string | null; }
 export interface EvidenceDto { id: string; employeeId: string; title: string; type: 'entrega' | 'feedback' | 'curso'; occurredOn: string; description: string; }
 export interface WorkspaceDto {
   employeeId: string; managerId: string; selectedEmployeeId: string; people: PersonDto[]; goals: GoalDto[];

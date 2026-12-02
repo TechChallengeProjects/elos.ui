@@ -1,0 +1,48 @@
+<div class="page-shell">
+  <section class="surface-panel meetings-heading">
+    <div><h2 class="panel-title">Minhas reuniões 1:1</h2><p class="muted">Acompanhe as conversas a fazer e consulte as já concluídas.</p></div>
+    <button type="button" class="pill" [disabled]="workspace.busy() || !canSchedule()" (click)="beginScheduling()">+ Agendar 1:1</button>
+  </section>
+  @if(!canSchedule()){
+    <section class="surface-panel meeting-empty">
+      <p class="muted">{{workspace.role() === 'manager' ? 'Cadastre um liderado ativo para agendar uma nova conversa.' : 'Você precisa estar vinculado a um gerente ativo para agendar uma conversa.'}}</p>
+      @if(workspace.role() === 'manager'){<a class="ghost-pill" routerLink="/people">Cadastrar liderado</a>}
+    </section>
+  }
+  @if(scheduling()){
+    <section class="surface-panel schedule-panel">
+      <h2 class="panel-title">Agendar uma conversa</h2><p class="muted">Defina os participantes, a data e a duração da 1:1.</p>
+      <form #scheduleForm="ngForm" class="crud-form" (ngSubmit)="schedule()">
+        @if(workspace.role() === 'manager'){
+          <label>Liderado<select name="employee" [ngModel]="draftEmployeeId || workspace.selectedEmployeeId()" (ngModelChange)="draftEmployeeId=$event" required><option value="">Selecione um liderado</option>@for(member of schedulableMembers();track member.id){<option [value]="member.id">{{member.name}}</option>}</select></label>
+        }
+        <label>Data e horário<input name="startsAt" type="datetime-local" required [(ngModel)]="startsAt" /></label>
+        <label>Duração (minutos)<input name="duration" type="number" min="15" max="240" required [(ngModel)]="durationMinutes" /></label>
+        <button type="button" class="outline-pill" [disabled]="workspace.busy()" (click)="cancelScheduling()">Cancelar</button>
+        <button type="submit" class="pill" [disabled]="scheduleForm.invalid || workspace.busy() || !canSchedule()">{{workspace.saving() ? 'Salvando...' : 'Confirmar agendamento'}}</button>
+      </form>
+    </section>
+  }
+  <section class="surface-panel team-directory">
+    <div class="directory-heading"><h2 class="panel-title">Reuniões</h2><span class="directory-count">{{visibleMeetings().length}} {{visibleMeetings().length === 1 ? 'reunião' : 'reuniões'}}</span></div>
+    @if(workspace.memberId()){
+      <div class="meeting-filter"><span>Reuniões de {{workspace.selectedEmployee()?.name}}</span><a class="outline-pill" routerLink="/meetings/live" [queryParams]="{tab:activeTab() === 'completed' ? 'completed' : null}">Ver todas</a></div>
+    }
+    <div class="meeting-tabs" role="tablist" aria-label="Situação das reuniões">
+      <button id="meeting-tab-pending" role="tab" type="button" aria-controls="meeting-panel" [attr.aria-selected]="activeTab() === 'pending'" [attr.tabindex]="activeTab() === 'pending' ? 0 : -1" [class.active]="activeTab() === 'pending'" (click)="changeTab('pending')" (keydown)="onTabKeydown($event)">A fazer <span>{{pendingMeetings().length}}</span></button>
+      <button id="meeting-tab-completed" role="tab" type="button" aria-controls="meeting-panel" [attr.aria-selected]="activeTab() === 'completed'" [attr.tabindex]="activeTab() === 'completed' ? 0 : -1" [class.active]="activeTab() === 'completed'" (click)="changeTab('completed')" (keydown)="onTabKeydown($event)">Concluídas <span>{{completedMeetings().length}}</span></button>
+    </div>
+    <div id="meeting-panel" role="tabpanel" [attr.aria-labelledby]="'meeting-tab-'+activeTab()">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Lista de reuniões 1:1">
+        <table class="people-table"><thead><tr><th scope="col">Data / horário</th><th scope="col">Liderado</th><th scope="col">Gerente</th><th scope="col">Duração</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead><tbody>
+          @for(meeting of visibleMeetings();track meeting.id){
+            <tr><td><strong>{{meeting.dateLabel}}</strong><div class="muted">{{meeting.timeLabel}}</div></td><td>{{meeting.employeeName}}</td><td>{{meeting.managerName}}</td><td>{{meeting.durationMinutes}} min</td><td>
+              @if(meeting.completedAtUtc){<span class="status-badge status-success">Concluída</span><div class="muted">{{completionLabel(meeting.completedAtUtc)}}</div>}
+              @else{<span class="status-badge" [class.status-warning]="isOverdue(meeting.startsAtUtc)" [class.status-info]="!isOverdue(meeting.startsAtUtc)">{{isOverdue(meeting.startsAtUtc) ? 'Atrasada' : 'Agendada'}}</span>}
+            </td><td><a class="ghost-pill" [routerLink]="['/meetings/live',meeting.id]">{{meeting.completedAtUtc ? 'Ver registro' : 'Abrir 1:1'}}</a></td></tr>
+          }@empty{<tr><td colspan="6"><div class="meeting-empty"><h3 class="panel-title">{{activeTab() === 'pending' ? 'Nenhuma 1:1 a fazer' : 'Nenhuma 1:1 concluída'}}</h3><p class="muted">{{activeTab() === 'pending' ? 'As conversas agendadas aparecerão aqui.' : 'As conversas concluídas pelo gerente aparecerão nesta aba.'}}</p></div></td></tr>}
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+</div>

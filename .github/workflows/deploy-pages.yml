@@ -31,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Build application
-        run: npm run build
+        run: node node_modules/@angular/cli/bin/ng.js build --base-href=/elos.ui/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

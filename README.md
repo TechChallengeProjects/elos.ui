@@ -36,7 +36,7 @@ npm run build
 npm test -- --watch=false --browsers=ChromeHeadless
 ```
 
-Saída: `dist/elos-ui/browser`. O caminho de produção é `/elos.ui/`; para servir na raiz, use `npm run build -- --base-href /`.
+Saída: `dist/elos-ui/browser`. O caminho padrão de produção é `/`, compatível com Cloudflare Workers. Para hospedar em uma subpasta, informe explicitamente `--base-href=/elos.ui/` ao Angular CLI.
 
 Em produção, sirva o frontend e `/api` pelo mesmo domínio HTTPS, com reverse proxy para a API e fallback das rotas Angular para `index.html`. O proxy do `ng serve` só existe no desenvolvimento.
 

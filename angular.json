@@ -41,7 +41,7 @@
           },
           "configurations": {
             "production": {
-              "baseHref": "/elos.ui/",
+              "baseHref": "/",
               "budgets": [
                 {
                   "type": "initial",

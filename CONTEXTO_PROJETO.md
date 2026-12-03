@@ -195,3 +195,10 @@ No momento atual:
 - Conclusão salva apenas o rascunho do gerente; notas do liderado são preservadas. Ambos ficam bloqueados até a reabertura.
 - `sharedNotes` é histórico anterior, sem autoria, mantido em Registro anterior somente para consulta. Novas notas usam `managerNotes` e `employeeNotes`, com timestamps próprios.
 - Leitura de notas do outro ocorre no carregamento/atualização da sala; não há sincronização em tempo real no MVP.
+
+## Configuração do endereço da API
+- `src/environments/environment.production.ts` define `apiBaseUrl` para o build de produção; `/api` permanece provisoriamente até conhecer o domínio HTTPS da VPS.
+- `environment.ts` preserva o proxy `/api` no desenvolvimento local.
+- O token central em `core/api/api-url.ts` é usado por serviços de dados, autenticação e interceptor. Todas as operações de sessão e CSRF acompanham o mesmo endereço, inclusive absoluto.
+- Cookies/CSRF não são aplicados a hosts ou caminhos que apenas se parecem com a API configurada.
+- Publicação final exige domínio HTTPS do frontend e da API no mesmo site e origem exata liberada em `Cors:AllowedOrigins` na VPS. Configuração de frontend é pública e requer novo build/deploy após alteração.

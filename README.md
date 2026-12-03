@@ -61,3 +61,38 @@ Na sala da 1:1, cada participante tem um quadro identificado pelo nome e perfil.
 **Salvar e concluir 1:1** grava somente o rascunho do gerente antes de concluir. As notas do liderado precisam ter sido salvas por ele. A conclusão bloqueia os dois quadros, e a reabertura restaura a edição somente ao respectivo autor.
 
 Notas compartilhadas anteriores são preservadas em **Registro anterior**, somente para consulta, pois não possuem autoria registrada. Reinicie o backend para aplicar a migração `MeetingParticipantNotes`, sem limpar o banco.
+
+## API da VPS / Cloudflare
+
+O endereço da API é configurado em `src/environments/environment.production.ts`. Quando DNS e HTTPS estiverem ativos, altere apenas:
+
+```typescript
+export const environment = {
+  apiBaseUrl: 'https://api.SEUDOMINIO.com.br/api'
+};
+```
+
+Inclua `/api`, sem `/auth/login`. Não inclua senhas ou tokens nesse arquivo: ele faz parte do código público do navegador. O Angular aplica esse arquivo nos builds de produção; `npm start` continua usando `src/environments/environment.ts`, com `/api` e o proxy local.
+
+A configuração é utilizada pelas consultas, cadastros, login, restauração de sessão, troca de senha, logout e busca do token antiforgery. Cookies e CSRF são enviados somente às URLs da API configurada. O valor provisório permanece `/api` até o domínio definitivo ser conhecido. Alterar o arquivo exige novo build/deploy; uma variável cadastrada no painel do Cloudflare não substitui esse arquivo automaticamente.
+
+Depois de alterar o endereço, envie o código à branch conectada ao Cloudflare para gerar um novo deploy. Build manual:
+
+```powershell
+node .\node_modules\@angular\cli\bin\ng.js build
+```
+
+Para funcionar com a API na VPS:
+- Frontend em `https://app.SEUDOMINIO.com.br` e API em `https://api.SEUDOMINIO.com.br`, ambos no mesmo domínio registrável. A API usa cookies `SameSite=Strict`; o endereço `workers.dev` com uma API de outro domínio não é o ambiente final para testar a sessão.
+- Certificado HTTPS válido, binding IIS e DNS da API configurados.
+- No backend, acrescente a origem exata do frontend em `Cors:AllowedOrigins`, sem barra final. Exemplo de seção para integrar ao `appsettings.Production.json` existente:
+
+```json
+{
+  "Cors": {
+    "AllowedOrigins": ["https://app.SEUDOMINIO.com.br"]
+  }
+}
+```
+
+O backend já habilita credenciais e o cabeçalho antiforgery no CORS. Recicle a aplicação após configurar. Primeiro teste `https://api.SEUDOMINIO.com.br/api/health`; depois valide login e uma gravação pelo domínio final do frontend. A publicação estática, isoladamente, não expõe nem configura a API.

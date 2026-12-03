@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, InjectionToken, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ActionDto, ActionRequest, FeedbackDto, FeedbackRequest, GoalDto, GoalRequest, MeetingDto, MeetingRequest, PersonDto, PersonRequest, WorkspaceDto } from './api.models';
 
-// Use a same-origin /api reverse proxy in production. Override this token if needed.
-export const ELOS_API_URL = new InjectionToken<string>('ELOS_API_URL', { providedIn: 'root', factory: () => '/api' });
+import { ELOS_API_URL } from './api-url';
+export { ELOS_API_URL } from './api-url';
 
 @Injectable({ providedIn: 'root' })
 export class ElosApiService {

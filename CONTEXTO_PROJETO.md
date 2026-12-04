@@ -202,3 +202,10 @@ No momento atual:
 - O token central em `core/api/api-url.ts` é usado por serviços de dados, autenticação e interceptor. Todas as operações de sessão e CSRF acompanham o mesmo endereço, inclusive absoluto.
 - Cookies/CSRF não são aplicados a hosts ou caminhos que apenas se parecem com a API configurada.
 - Publicação final exige domínio HTTPS do frontend e da API no mesmo site e origem exata liberada em `Cors:AllowedOrigins` na VPS. Configuração de frontend é pública e requer novo build/deploy após alteração.
+
+## Login em app.wish4fans.com e pages.dev
+- Producao volta a `/api`, com encaminhamento no Cloudflare Pages para a VPS HTTPS por `functions/api/[[path]].js`.
+- Cada dominio usa seus proprios cookies de sessao e antiforgery de mesma origem; login em pages.dev nao depende de cookies de terceiros. SameSite Strict e HttpOnly permanecem.
+- O destino e fixo na VPS; o proxy nao segue redirects, nao cacheia respostas e rejeita mutacoes de outra origem.
+- `public/_routes.json` limita invocacoes da Function aos caminhos da API. `wrangler.jsonc` e agora de Pages, substituindo a configuracao do Worker removido.
+- Testes do proxy executados no workflow antes do deploy. Sem alteracoes no banco ou nas credenciais existentes.

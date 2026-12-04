@@ -1,3 +1,4 @@
 export const environment = {
-  apiBaseUrl: 'https://api.wish4fans.com/api'
+  // Cloudflare Pages encaminha /api para a VPS, preservando cookies de mesma origem.
+  apiBaseUrl: '/api'
 };

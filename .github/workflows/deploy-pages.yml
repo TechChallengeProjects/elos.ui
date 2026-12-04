@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test API proxy
+        run: node --test tests/api-proxy.test.mjs
+
       - name: Build application
         run: node node_modules/@angular/cli/bin/ng.js build --base-href=/
 

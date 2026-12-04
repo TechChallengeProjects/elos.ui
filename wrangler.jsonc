@@ -1,8 +1,5 @@
 {
-  "name": "elos-ui",
-  "compatibility_date": "2026-12-02",
-  "assets": {
-    "directory": "./dist/elos-ui/browser",
-    "not_found_handling": "single-page-application"
-  }
+  "name": "elos-ui-pages",
+  "compatibility_date": "2026-12-04",
+  "pages_build_output_dir": "./dist/elos-ui/browser"
 }

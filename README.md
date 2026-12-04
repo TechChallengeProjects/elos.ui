@@ -96,3 +96,13 @@ Para funcionar com a API na VPS:
 ```
 
 O backend já habilita credenciais e o cabeçalho antiforgery no CORS. Recicle a aplicação após configurar. Primeiro teste `https://api.SEUDOMINIO.com.br/api/health`; depois valide login e uma gravação pelo domínio final do frontend. A publicação estática, isoladamente, não expõe nem configura a API.
+
+## Deploy automatico no Cloudflare Pages
+
+`.github/workflows/deploy-pages.yml` publica no projeto **elos-ui-pages** a cada push na `main`, ou manualmente por Actions > Deploy to Cloudflare Pages > Run workflow. Substitui o antigo workflow de GitHub Pages. A conexao do Worker antigo no painel Cloudflare e independente e deve ser desativada somente depois de validar o primeiro deploy automatico no Pages.
+
+Secrets do repositorio (Settings > Secrets and variables > Actions): `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN`, com permissao Pages Write na conta do projeto. Nao coloque os valores nos arquivos versionados. O token tem validade definida na Cloudflare e deve ser substituido antes de expirar.
+
+O workflow instala com `npm ci`, gera o build com base `/` e publica `dist/elos-ui/browser` usando Wrangler 4.170.0. O `wrangler.jsonc` existente e do Worker; o Pages recebe explicitamente o projeto e a pasta no comando, como na publicacao manual validada. Um aviso de configuracao de Worker ignorada nao significa falha do deploy.
+
+O deploy automatico nao muda DNS, CORS ou URL da API. O Pages usa inicialmente `https://elos-ui-pages.pages.dev`; o subdominio final sera associado ao Pages e apontado por CNAME na GoDaddy, sem trocar nameservers do dominio em producao.

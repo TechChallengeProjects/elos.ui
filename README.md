@@ -42,7 +42,7 @@ Em produção, sirva o frontend e `/api` pelo mesmo domínio HTTPS, com reverse 
 
 ## Cadastro de pessoas e metas
 
-O campo Username é sugerido automaticamente a partir do nome (Rodrigo Duarte → RodDuarte). O backend acrescenta sufixos numéricos em caso de colisão. É possível personalizar a sugestão; nomes de login já existentes não mudam quando o nome da pessoa é editado.
+O campo Username é sugerido automaticamente a partir do nome (Rodrigo Duarte → RodDuarte). O backend acrescenta sufixos numéricos em caso de colisão. O username é exibido em campo desabilitado, sem edição manual; nomes de login já existentes não mudam quando o nome da pessoa é editado.
 
 O cadastro de liderados fica em Cadastro de pessoas. Em Metas & PDI, o gerente seleciona o liderado, clica em Cadastrar meta, informa título, categoria, prazo, progresso e descrição, e salva. O responsável aparece no formulário. As metas podem ser editadas ou excluídas; as ações vinculadas são preservadas ao excluir uma meta. O liderado acessa seu próprio plano, e as avaliações respeitam o perfil responsável.
 

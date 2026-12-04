@@ -209,3 +209,8 @@ No momento atual:
 - O destino e fixo na VPS; o proxy nao segue redirects, nao cacheia respostas e rejeita mutacoes de outra origem.
 - `public/_routes.json` limita invocacoes da Function aos caminhos da API. `wrangler.jsonc` e agora de Pages, substituindo a configuracao do Worker removido.
 - Testes do proxy executados no workflow antes do deploy. Sem alteracoes no banco ou nas credenciais existentes.
+
+## Username somente de visualizacao
+- Campo Username desabilitado para administradores e gerentes, no cadastro e na edicao.
+- Novas contas continuam com geracao automatica pelo nome e garantia de unicidade no backend. Nao ha personalizacao manual pela interface.
+- Alterar o nome de uma conta existente preserva o username de acesso.

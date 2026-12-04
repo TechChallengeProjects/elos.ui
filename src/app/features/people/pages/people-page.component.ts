@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, of, switchMap, timer } from 'rxjs';
 import { ElosApiService } from '../../../core/api/elos-api.service';
@@ -15,7 +15,7 @@ import { WorkspaceService } from '../../../core/services/workspace.service';
         <p class="muted">A senha temporária deverá ser substituída no primeiro acesso.</p>
         <form #form="ngForm" class="crud-form" (ngSubmit)="save()">
           <label>Nome<input name="name" required maxlength="200" [ngModel]="draft.name" (ngModelChange)="nameChanged($event)" /></label>
-          <label>Username<input name="username" [required]="!automaticUsername" minlength="3" maxlength="64" pattern="[a-zA-Z0-9._-]+" [ngModel]="draft.username" (ngModelChange)="usernameChanged($event)" autocomplete="off" /></label>
+          <label>Username<input name="username" [value]="draft.username" disabled /></label>
           <label>Cargo<input name="title" required maxlength="200" [(ngModel)]="draft.title" /></label>
           <label>Área<input name="department" required maxlength="200" [(ngModel)]="draft.department" /></label>
           <label>Perfil<select name="role" [(ngModel)]="draft.role" [disabled]="!!editingId()">@if(isAdmin()){<option value="manager">Gerente</option><option value="admin">Administrador</option>}@else{<option value="employee">Liderado</option>}</select></label>
@@ -54,6 +54,7 @@ import { WorkspaceService } from '../../../core/services/workspace.service';
     </div>
   `,styles:[`
     .people-editor{padding:24px}.people-editor>p{margin-top:8px}
+    .people-editor input:disabled{background:var(--bg-elevated);color:var(--text-secondary);opacity:1;cursor:default}
     .account-tabs{display:flex;gap:8px;padding:0 24px 16px;flex-wrap:wrap;border-bottom:1px solid var(--border-default)}
     .account-tabs button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:8px;background:transparent;color:var(--text-secondary);font-size:14px;font-weight:600;border:1px solid transparent}
     .account-tabs button:hover{background:#f4f7f8}.account-tabs button.active{background:#edf5f2;color:#24645f;border-color:#cce3dc}
@@ -63,6 +64,7 @@ import { WorkspaceService } from '../../../core/services/workspace.service';
 export class PeoplePageComponent {
   readonly workspace=inject(WorkspaceService);
   private readonly api=inject(ElosApiService);
+  private readonly changeDetector=inject(ChangeDetectorRef);
   private readonly names=new Subject<string>();
   readonly suggesting=signal(false);
   automaticUsername=true;
@@ -92,10 +94,9 @@ export class PeoplePageComponent {
       if(!name.trim() || !this.automaticUsername){this.suggesting.set(false);return of({username:''});}
       this.suggesting.set(true);
       return timer(300).pipe(switchMap(()=>this.api.suggestUsername(name)),catchError(()=>of({username:''})));
-    }),takeUntilDestroyed()).subscribe(result=>{this.suggesting.set(false);if(this.automaticUsername)this.draft.username=result.username;});
+    }),takeUntilDestroyed()).subscribe(result=>{this.suggesting.set(false);if(this.automaticUsername)this.draft.username=result.username;this.changeDetector.markForCheck();});
   }
   nameChanged(name:string):void{this.draft.name=name;if(this.automaticUsername)this.names.next(name);}
-  usernameChanged(username:string):void{this.draft.username=username;this.automaticUsername=false;this.names.next('');}
   edit(p:PersonDto):void{this.names.next('');this.editingId.set(p.id);this.automaticUsername=!p.username;this.needsPassword=!p.username;this.draft={name:p.name,username:p.username??'',role:p.role,title:p.title,department:p.department,managerId:p.managerId,temporaryPassword:''};if(this.automaticUsername)this.names.next(p.name);}
   reset():void{this.names.next('');this.editingId.set(null);this.needsPassword=false;this.automaticUsername=true;this.draft=this.empty();}
   async save():Promise<void>{if(await this.workspace.savePerson(this.editingId(),{...this.draft,autoGenerateUsername:this.automaticUsername}))this.reset();}

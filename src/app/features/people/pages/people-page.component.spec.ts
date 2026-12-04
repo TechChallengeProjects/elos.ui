@@ -14,7 +14,7 @@ describe('Automatic nicknames',()=>{
   let save:jasmine.Spy;
   beforeEach(()=>{
     role=signal<'admin'|'manager'>('admin');
-    suggest=jasmine.createSpy().and.returnValue(of({username:'RodDuarte1'}));save=jasmine.createSpy().and.resolveTo(true);
+    suggest=jasmine.createSpy().and.returnValue(of({username:'rodduarte1'}));save=jasmine.createSpy().and.resolveTo(true);
     TestBed.configureTestingModule({imports:[PeoplePageComponent],providers:[
       {provide:ElosApiService,useValue:{suggestUsername:suggest}},
       {provide:WorkspaceService,useValue:{role,activeUser:signal({id:'admin-1'}),people:signal([]),busy:signal(false),saving:signal(false),savePerson:save}}
@@ -23,7 +23,7 @@ describe('Automatic nicknames',()=>{
   });
   it('fills a suggestion from the full name and requests atomic generation on save',fakeAsync(()=>{
     page.nameChanged('Rodrigo Duarte');tick(300);
-    expect(suggest).toHaveBeenCalledWith('Rodrigo Duarte');expect(page.draft.username).toBe('RodDuarte1');
+    expect(suggest).toHaveBeenCalledWith('Rodrigo Duarte');expect(page.draft.username).toBe('rodduarte1');
     void page.save();tick();expect(save).toHaveBeenCalledWith(null,jasmine.objectContaining({autoGenerateUsername:true,name:'Rodrigo Duarte'}));
   }));
   for(const profile of ['admin','manager'] as const){
@@ -31,9 +31,9 @@ describe('Automatic nicknames',()=>{
       role.set(profile);fixture.detectChanges();
       page.nameChanged('Rodrigo Duarte');tick(300);fixture.detectChanges();
       const input:HTMLInputElement=fixture.nativeElement.querySelector('input[name="username"]');
-      expect(input.disabled).toBeTrue();expect(input.value).toBe('RodDuarte1');
-      suggest.and.returnValue(of({username:'RodSantos'}));page.nameChanged('Rodrigo Santos');tick(300);fixture.detectChanges();
-      expect(input.disabled).toBeTrue();expect(input.value).toBe('RodSantos');
+      expect(input.disabled).toBeTrue();expect(input.value).toBe('rodduarte1');
+      suggest.and.returnValue(of({username:'rodsantos'}));page.nameChanged('Rodrigo Santos');tick(300);fixture.detectChanges();
+      expect(input.disabled).toBeTrue();expect(input.value).toBe('rodsantos');
     }));
   }
   it('does not rename an existing account when its display name changes',fakeAsync(()=>{

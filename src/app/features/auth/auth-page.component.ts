@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth/auth.service';
     <p class="eyebrow">PESSOAS EM DESENVOLVIMENTO</p><h1>Bem-vindo ao ELOS</h1><p class="muted">Entre com seu username e senha para continuar.</p>
     @if(auth.error()){<p role="alert" class="api-error">{{auth.error()}}</p>}
     <form #form="ngForm" (ngSubmit)="auth.login(username,password)">
-      <label>Username<input name="username" [(ngModel)]="username" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ex.: RodDuarte" /></label>
+      <label>Username<input name="username" [(ngModel)]="username" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ex.: rodduarte" /></label>
       <label>Senha<input name="password" [(ngModel)]="password" type="password" required maxlength="128" autocomplete="current-password" /></label>
       <button class="pill" type="submit" [disabled]="form.invalid || auth.busy()">{{auth.busy() ? 'Entrando...' : 'Entrar'}}</button>
     </form><p class="auth-help">Precisa de acesso? Procure o administrador ou seu gestor.</p>

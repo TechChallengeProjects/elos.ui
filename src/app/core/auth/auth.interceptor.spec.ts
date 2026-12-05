@@ -30,5 +30,21 @@ describe('Authentication HTTP flow',()=>{
     TestBed.inject(HttpClient).get('/api/goals').subscribe({error:()=>{}});
     http.expectOne('/api/goals').flush({}, {status:401,statusText:'Unauthorized'});tick();
     expect(auth.user()).toBeNull();expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    expect(auth.error()).toBe('Sua sessão expirou. Entre novamente.');
   }));
+  it('does not discard a valid session for a forbidden record or an internal error',()=>{
+    auth.user.set({...user,mustChangePassword:false});
+    for(const status of [403,500]) {
+      TestBed.inject(HttpClient).get('/api/goals').subscribe({error:()=>{}});
+      http.expectOne('/api/goals').flush({detail:'Operação indisponível.'},{status,statusText:'Error'});
+      expect(auth.user()?.id).toBe(user.id);
+    }
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+  it('handles a rejected current-user request after login as an expired session',()=>{
+    auth.user.set({...user,mustChangePassword:false});
+    TestBed.inject(HttpClient).get('/api/auth/me').subscribe({error:()=>{}});
+    http.expectOne('/api/auth/me').flush({},{status:401,statusText:'Unauthorized'});
+    expect(auth.user()).toBeNull();expect(auth.error()).toContain('Sua sessão expirou');
+  });
 });

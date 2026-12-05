@@ -2,7 +2,7 @@ const API_ORIGIN = 'https://api.wish4fans.com';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 // The upstream is fixed: callers cannot use this endpoint as an open proxy.
-export async function onRequest({ request }) {
+export async function onRequest({ request, env = {} }) {
   const incoming = new URL(request.url);
   if (incoming.pathname !== '/api' && !incoming.pathname.startsWith('/api/')) {
     return new Response(null, { status: 404 });
@@ -21,8 +21,23 @@ export async function onRequest({ request }) {
   const headers = new Headers(request.headers);
   headers.delete('Host');
   headers.delete('Content-Length');
+  // Never forward user-supplied attestations. The API trusts only our HMAC.
+  for (const name of ['X-Elos-Client-IP', 'X-Elos-Client-Timestamp', 'X-Elos-Client-Signature', 'X-Forwarded-For', 'X-Real-IP']) headers.delete(name);
 
   try {
+    const ip = request.headers.get('CF-Connecting-IP');
+    const secret = env.ELOS_PROXY_SHARED_SECRET;
+    if (secret && secret.length < 32) return unavailable();
+    if (secret && ip) {
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', encoder.encode(secret), {name:'HMAC',hash:'SHA-256'}, false, ['sign']);
+      const payload = `${timestamp}\n${ip}\n${request.method}\n${incoming.pathname}${incoming.search}`;
+      const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(payload)));
+      headers.set('X-Elos-Client-IP', ip);
+      headers.set('X-Elos-Client-Timestamp', timestamp);
+      headers.set('X-Elos-Client-Signature', Array.from(bytes, byte => byte.toString(16).padStart(2,'0')).join(''));
+    }
     const upstream = await fetch(target, {
       method: request.method,
       headers,

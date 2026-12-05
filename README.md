@@ -85,3 +85,13 @@ Secrets do repositorio (Settings > Secrets and variables > Actions): `CLOUDFLARE
 O workflow instala com `npm ci`, gera o build com base `/` e publica `dist/elos-ui/browser` usando Wrangler 4.170.0. O `wrangler.jsonc` agora configura o Pages, incluindo nome, pasta de saida e data de compatibilidade. O Wrangler compila e publica a pasta `functions` junto com os arquivos estaticos.
 
 O deploy automatico nao muda DNS, CORS ou URL da API. O Pages usa inicialmente `https://elos-ui-pages.pages.dev`; o subdominio final sera associado ao Pages e apontado por CNAME na GoDaddy, sem trocar nameservers do dominio em producao.
+
+## Proteção do login e limite por visitante
+
+A Function do Pages assina o IP do visitante para a API quando o Secret de runtime `ELOS_PROXY_SHARED_SECRET` está configurado no projeto Cloudflare Pages. O mesmo segredo deve estar no backend em `Security:Proxy:SharedSecret`. Use um valor aleatório com ao menos 32 caracteres; nunca o coloque em assets, código Angular ou no Git. Configure antes de publicar novamente. A configuração é feita em Settings → Variables and Secrets do projeto elos-ui-pages, incluindo Preview quando utilizado; não precisa ser passada ao build do GitHub Actions.
+
+Sem configuração nos dois lados, o backend usa o IP da conexão com o proxy e visitantes podem compartilhar o limite. O proxy descarta cabeçalhos de assinatura recebidos e gera sua própria assinatura HMAC com validade curta. Ele mantém o status 429 e Retry-After da API. A tela informa o intervalo aproximado devolvido pelo servidor, inclusive para bloqueio de conta de 15 minutos; não repete o login automaticamente.
+
+O procedimento completo está em deploy/windows/SECURITY.md do repositório elos.kernel. Os dois domínios do front continuam suportados.
+
+As sessões têm validade absoluta de 8 horas por padrão (configurável no backend), sem renovação por atividade. Em um 401 de sessão autenticada, a tela limpa o estado do usuário/workspace e informa que é necessário entrar novamente. Uma negação de acesso por registro (403) ou erro interno (500) não encerra uma sessão válida. O backend valida a propriedade dos registros em todas as operações; a visibilidade dos botões não é a barreira de autorização.

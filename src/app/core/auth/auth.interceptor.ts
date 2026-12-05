@@ -15,7 +15,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
     raw.get<{token:string}>(`${apiUrl}/auth/csrf`,{withCredentials:true}).pipe(
       switchMap(csrf => next(secured.clone({setHeaders:{'X-CSRF-TOKEN':csrf.token}}))));
   return response.pipe(catchError((error: unknown) => {
-    if (error instanceof HttpErrorResponse && error.status === 401 && requestPath !== `${apiUrl}/auth/login` && requestPath !== `${apiUrl}/auth/me`) auth.expire();
+    if (error instanceof HttpErrorResponse && error.status === 401 && requestPath !== `${apiUrl}/auth/login` &&
+      (requestPath !== `${apiUrl}/auth/me` || auth.user() !== null)) auth.expire('Sua sessão expirou. Entre novamente.');
     return throwError(() => error);
   }));
 };

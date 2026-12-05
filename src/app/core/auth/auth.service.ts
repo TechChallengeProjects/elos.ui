@@ -19,7 +19,7 @@ export class AuthService {
     return this.restorePromise ??= firstValueFrom(this.http.get<PersonDto>(`${this.apiUrl}/auth/me`).pipe(timeout(10000)))
       .then(user => { this.user.set(user); }).catch(() => { this.user.set(null); });
   }
-  expire(): void { this.user.set(null); void this.router.navigate(['/login']); }
+  expire(message = ''): void { this.user.set(null); this.error.set(message); void this.router.navigate(['/login']); }
   async login(username: string, password: string): Promise<void> {
     this.busy.set(true); this.error.set('');
     try {
@@ -45,7 +45,11 @@ export class AuthService {
   }
   private message(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 429) return 'Muitas tentativas. Aguarde um minuto antes de tentar novamente.';
+      if (error.status === 429) {
+        const seconds = Number(error.headers.get('Retry-After'));
+        const wait = Number.isFinite(seconds) && seconds > 0 ? ` Tente novamente em aproximadamente ${Math.ceil(seconds / 60)} minuto(s).` : '';
+        return (error.error?.detail ?? 'Muitas tentativas. Aguarde antes de tentar novamente.') + wait;
+      }
       return error.error?.detail ?? (error.status === 401 ? 'Username ou senha inválidos.' : 'Não foi possível acessar a API. Verifique a conexão e tente novamente.');
     }
     return 'Não foi possível concluir a operação.';

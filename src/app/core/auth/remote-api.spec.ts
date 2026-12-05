@@ -52,4 +52,13 @@ describe('API on a separate HTTPS host',()=>{
     http.expectOne(base+'/goals?filter=active').flush({}, {status:401,statusText:'Unauthorized'});
     expect(auth.user()).toBeNull();
   });
+  it('shows the server retry interval for a temporary login lock without expiring a session',fakeAsync(()=>{
+    void auth.login('admin','wrong');csrf();
+    http.expectOne(base+'/auth/login').flush({detail:'Muitas tentativas de acesso.'},
+      {status:429,statusText:'Too Many Requests',headers:{'Retry-After':'900'}});
+    tick();
+    expect(auth.error()).toContain('Muitas tentativas de acesso.');
+    expect(auth.error()).toContain('15 minuto(s)');
+    expect(auth.busy()).toBeFalse();
+  }));
 });
